@@ -31,6 +31,7 @@ export interface Recinto {
   tipo_administracion: string | null
   institucion_administradora: string | null
   estado_conservacion: 'B' | 'R' | 'M' | null
+  horas_min_cancelacion: number
   canchas: Cancha[]
 }
 
@@ -69,7 +70,7 @@ export function useRecintos() {
       const { data, error } = await supabase
         .from('recintos')
         .select(
-          'id, nombre, direccion, sector, latitud, longitud, estado, telefono_contacto, email_contacto, sitio_web, descripcion, fuente, tipo_administracion, institucion_administradora, estado_conservacion, canchas(id, nombre, tipo, superficie, techada, iluminacion, precio_hora, activa)',
+          'id, nombre, direccion, sector, latitud, longitud, estado, telefono_contacto, email_contacto, sitio_web, descripcion, fuente, tipo_administracion, institucion_administradora, estado_conservacion, horas_min_cancelacion, canchas(id, nombre, tipo, superficie, techada, iluminacion, precio_hora, activa)',
         )
         .not('latitud', 'is', null)
         .order('nombre')

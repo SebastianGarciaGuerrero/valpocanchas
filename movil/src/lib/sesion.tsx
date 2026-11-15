@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { router } from 'expo-router'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabase, type Perfil } from './supabase'
 
@@ -55,6 +56,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     },
   }
   return <ContextoSesion.Provider value={valor}>{children}</ContextoSesion.Provider>
+}
+
+/** Después de ingresar o registrarse: vuelve a la pantalla desde la que se pidió ingresar. */
+export function volverTrasIngresar() {
+  if (router.canGoBack()) router.back()
+  else router.replace('/')
 }
 
 export function useSesion(): EstadoSesion {

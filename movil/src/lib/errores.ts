@@ -18,3 +18,33 @@ export function mensajeAuth(error: AuthError | null | undefined): string | null 
   if (error.name === 'AuthRetryableFetchError') return 'No hay conexión. Revisa tu señal o tu wifi.'
   return 'No pudimos completar la operación. Inténtalo de nuevo.'
 }
+
+// Códigos estables que levantan las funciones de la base (ver CLAUDE.md del repo). El mensaje
+// que acompaña a cada uno ya viene en español y pensado para la persona.
+const HINTS = new Set([
+  'HORARIO_OCUPADO', 'NO_DISPONIBLE', 'FUERA_DE_PLAZO', 'LIMITE_RESERVAS', 'NO_ENCONTRADA',
+  'SIN_PERMISO', 'SIN_UBICACION', 'TRANSICION_INVALIDA', 'SIN_SESION',
+])
+
+interface ErrorBase {
+  message?: string
+  hint?: string | null
+  code?: string
+}
+
+/** Código estable de un error de la base, o null si no es uno de los nuestros. */
+export function hintDe(error: unknown): string | null {
+  const hint = (error as ErrorBase | null)?.hint
+  return hint && HINTS.has(hint) ? hint : null
+}
+
+/** Mensaje para la persona a partir de un error de la base. Decide por el código, no por el texto. */
+export function mensajeBase(error: unknown): string {
+  const e = (error ?? {}) as ErrorBase
+  if (hintDe(e)) return e.message ?? 'No se pudo completar la operación.'
+  if (e.code === '42501') return 'Tienes que ingresar con tu cuenta para hacer esto.'
+  if (e.message?.includes('Network request failed') || e.message?.includes('Failed to fetch')) {
+    return 'No hay conexión. Revisa tu señal o tu wifi.'
+  }
+  return 'No pudimos completar la operación. Inténtalo de nuevo.'
+}

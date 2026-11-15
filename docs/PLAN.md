@@ -36,10 +36,11 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 
 ## Semana 3 (23 al 29 de noviembre): reservas de punta a punta
 
-- [ ] Móvil: cancha → día → bloques libres → solicitar. "Mis reservas" y cancelar.
-- [ ] Tiempo real con la tabla `ocupacion`.
-- [ ] Panel del dueño: calendario semanal por cancha, aprobar o rechazar, bloquear horas, horas fijas, editar recinto, canchas, precios y horario.
-- [ ] Panel del administrador general: catastro, crear y editar recintos, activar recinto y asignar dueño.
+- [x] Móvil: cancha → día → bloques libres → solicitar. "Mis reservas" y cancelar. Tras ingresar o registrarse, la app vuelve a la reserva en curso.
+- [x] Tiempo real: la disponibilidad se actualiza sola (`ocupacion`) y también "Mis reservas" y el calendario del dueño (`reservas`). Medido: 1,6 s entre el bloqueo del dueño y el cambio en la pantalla del jugador.
+- [x] Panel del dueño: calendario semanal por cancha, aprobar o rechazar, bloquear horas, horas fijas, editar recinto, canchas, precios y horario.
+- [x] Panel del administrador general: catastro con búsqueda, crear y editar recintos, activar recinto con el correo del dueño, devolver al catastro u ocultar. Programado, pero falta probarlo con la cuenta de administración general (las pruebas automáticas usaron cuentas de dueño y jugador).
+- [ ] Activar el primer recinto real (Bellavista u otro) y probar el flujo en el celular.
 - **Entregable:** flujo jugador → dueño completo en dispositivos reales.
 
 ## Semana 4 (30 de noviembre al 6 de diciembre): pruebas reales y presentación

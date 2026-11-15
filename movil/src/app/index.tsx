@@ -12,18 +12,23 @@ import { useSesion } from '../lib/sesion'
 import { supabaseConfigurado } from '../lib/supabase'
 import { TACTIL, useTema } from '../tema'
 
-function BotonEncabezado() {
-  const { sesion } = useSesion()
+function EnlaceEncabezado({ texto, onPress }: { texto: string; onPress: () => void }) {
   const c = useTema()
   return (
-    <Pressable
-      accessibilityRole="button"
-      hitSlop={10}
-      onPress={() => router.push(sesion ? '/perfil' : '/ingresar')}
-      style={{ minHeight: TACTIL, justifyContent: 'center', paddingHorizontal: 4 }}
-    >
-      <Text style={{ color: c.primario, fontSize: 16, fontWeight: '600' }}>{sesion ? 'Mi perfil' : 'Ingresar'}</Text>
+    <Pressable accessibilityRole="button" hitSlop={8} onPress={onPress} style={{ minHeight: TACTIL, justifyContent: 'center', paddingHorizontal: 6 }}>
+      <Text style={{ color: c.primario, fontSize: 16, fontWeight: '600' }}>{texto}</Text>
     </Pressable>
+  )
+}
+
+function BotonesEncabezado() {
+  const { sesion } = useSesion()
+  if (!sesion) return <EnlaceEncabezado texto="Ingresar" onPress={() => router.push('/ingresar')} />
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      <EnlaceEncabezado texto="Reservas" onPress={() => router.push('/reservas')} />
+      <EnlaceEncabezado texto="Perfil" onPress={() => router.push('/perfil')} />
+    </View>
   )
 }
 
@@ -90,7 +95,7 @@ export default function Inicio() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.fondo }}>
-      <Stack.Screen options={{ headerRight: () => <BotonEncabezado /> }} />
+      <Stack.Screen options={{ headerRight: () => <BotonesEncabezado /> }} />
       {contenido}
     </View>
   )

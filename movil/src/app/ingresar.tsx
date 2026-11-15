@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { Aviso, Boton, Campo, Enlace, Formulario, Titulo } from '../componentes/ui'
 import { mensajeAuth } from '../lib/errores'
+import { volverTrasIngresar } from '../lib/sesion'
 import { supabase } from '../lib/supabase'
 
 export default function Ingresar() {
@@ -16,7 +17,7 @@ export default function Ingresar() {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     setEnviando(false)
     if (error) return setError(mensajeAuth(error))
-    // Al haber sesión, la pantalla deja de estar disponible y el router vuelve al inicio.
+    volverTrasIngresar()
   }
 
   return (

@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 import { Boton, Formulario, Titulo } from '../componentes/ui'
 import { useSesion } from '../lib/sesion'
@@ -26,6 +27,7 @@ export default function Perfil() {
         <Dato etiqueta="Teléfono" valor={perfil?.telefono || '—'} />
         <Dato etiqueta="Tipo de cuenta" valor={perfil ? NOMBRE_ROL[perfil.rol] : '—'} />
       </View>
+      <Boton texto="Mis reservas" onPress={() => router.push('/reservas')} />
       <Boton texto="Cerrar sesión" variante="secundario" onPress={cerrarSesion} />
     </Formulario>
   )

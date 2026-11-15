@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 export function Logo({ grande = false }: { grande?: boolean }) {
   return (
@@ -29,16 +29,63 @@ export function Campo({ etiqueta, ayuda, id, ...props }: CampoProps) {
   )
 }
 
+const CLASE_CONTROL =
+  'w-full rounded-lg border border-slate-300 bg-white px-3 text-base outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/30 dark:border-slate-700 dark:bg-slate-900'
+
+interface SelectorProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  etiqueta: string
+}
+
+export function Selector({ etiqueta, id, children, ...props }: SelectorProps) {
+  const idCampo = id ?? props.name
+  return (
+    <label htmlFor={idCampo} className="block">
+      <span className="mb-1 block text-sm font-medium">{etiqueta}</span>
+      <select id={idCampo} className={`h-11 ${CLASE_CONTROL}`} {...props}>
+        {children}
+      </select>
+    </label>
+  )
+}
+
+interface AreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  etiqueta: string
+}
+
+export function Area({ etiqueta, id, ...props }: AreaProps) {
+  const idCampo = id ?? props.name
+  return (
+    <label htmlFor={idCampo} className="block">
+      <span className="mb-1 block text-sm font-medium">{etiqueta}</span>
+      <textarea id={idCampo} rows={3} className={`py-2 ${CLASE_CONTROL}`} {...props} />
+    </label>
+  )
+}
+
+/** Tarjeta con título para agrupar una parte de la configuración. */
+export function Seccion({ titulo, descripcion, children }: { titulo: string; descripcion?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+      <h2 className="text-lg font-semibold">{titulo}</h2>
+      {descripcion && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{descripcion}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  )
+}
+
 interface BotonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   cargando?: boolean
-  variante?: 'primario' | 'secundario'
+  variante?: 'primario' | 'secundario' | 'peligro'
 }
 
 export function Boton({ cargando, variante = 'primario', children, disabled, className = '', ...props }: BotonProps) {
-  const estilos =
-    variante === 'primario'
-      ? 'bg-teal-700 text-white hover:bg-teal-800 disabled:bg-teal-700/60'
-      : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800'
+  const estilos = {
+    primario: 'bg-teal-700 text-white hover:bg-teal-800 disabled:bg-teal-700/60',
+    secundario:
+      'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800',
+    peligro:
+      'border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:opacity-60 dark:border-red-900 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950/40',
+  }[variante]
   return (
     <button
       className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 font-medium transition disabled:cursor-not-allowed ${estilos} ${className}`}

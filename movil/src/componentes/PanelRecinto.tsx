@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Animated, BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -139,16 +140,23 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
           </View>
           <Text style={{ color: c.textoSuave, fontSize: 13, lineHeight: 18 }}>
             {activo
-              ? 'Pronto podrás elegir tu horario y reservar desde aquí.'
+              ? 'Elige tu horario y pide la reserva. El recinto la confirma.'
               : telefono
                 ? 'Todavía no recibe reservas por la app. Coordina directamente con quien lo administra.'
                 : 'Todavía no recibe reservas por la app y aún no tenemos su contacto.'}
           </Text>
         </View>
 
+        {activo && r.canchas.length > 0 && (
+          <Boton
+            texto="Reservar una hora"
+            onPress={() => router.push({ pathname: '/reservar/[recinto]', params: { recinto: String(r.id) } })}
+          />
+        )}
+
         <View style={estilos.acciones}>
           <View style={{ flex: 1 }}>
-            <Boton texto="Cómo llegar" icono="ruta" onPress={() => abrir(comoLlegar)} />
+            <Boton texto="Cómo llegar" icono="ruta" variante={activo ? 'secundario' : 'primario'} onPress={() => abrir(comoLlegar)} />
           </View>
           {telefono && (
             <>

@@ -207,6 +207,15 @@ select pg_temp.afirma(
   (select count(*) from reservas where horario_fijo_id = :fijo1 and estado = 'cancelada') = 4,
   'terminar la hora fija libera las semanas que no se han jugado');
 
+-- Una hora fija que parte en el pasado solo crea las fechas que todavía no se juegan.
+select extract(dow from :'manana'::date - 2)::smallint as dow_ayer \gset
+select id as fijo2 from crear_horario_fijo(:c2, 'Parte en el pasado', :dow_ayer::smallint, '10:00',
+  :'manana'::date - 9, :'manana'::date + 5) \gset
+select pg_temp.afirma(
+  (select count(*) from reservas where horario_fijo_id = :fijo2) = 1
+  and (select min(inicio) from reservas where horario_fijo_id = :fijo2) > now(),
+  'una hora fija no crea reservas en fechas que ya pasaron');
+
 -- ---------------------------------------------------------------- activar por correo y cambiar estado
 select pg_temp.espera_error(format('select activar_recinto_por_correo(%s, %L)', :r3, 'dueno1@valpo.test'),
   'Solo el administrador general', 'un dueño no puede activar recintos por correo');

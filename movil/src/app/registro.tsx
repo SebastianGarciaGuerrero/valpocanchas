@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { Aviso, Boton, Campo, Enlace, Formulario, Parrafo, Titulo } from '../componentes/ui'
 import { mensajeAuth } from '../lib/errores'
+import { volverTrasIngresar } from '../lib/sesion'
 import { supabase } from '../lib/supabase'
 
 const LARGO_MINIMO = 8
@@ -28,7 +29,8 @@ export default function Registro() {
     })
     setEnviando(false)
     if (error) return setError(mensajeAuth(error))
-    if (!data.session) setListo(true)
+    if (data.session) volverTrasIngresar()
+    else setListo(true)
   }
 
   if (listo) {

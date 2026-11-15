@@ -19,3 +19,33 @@ export function mensajeAuth(error: AuthError | null | undefined): string | null 
   if (error.name === 'AuthRetryableFetchError') return 'No hay conexión con el servidor. Revisa tu internet.'
   return 'No pudimos completar la operación. Inténtalo de nuevo.'
 }
+
+// Códigos estables que levantan las funciones de la base (ver CLAUDE.md). El mensaje que
+// acompaña a cada uno ya viene en español y pensado para la persona.
+const HINTS = new Set([
+  'HORARIO_OCUPADO', 'NO_DISPONIBLE', 'FUERA_DE_PLAZO', 'LIMITE_RESERVAS', 'NO_ENCONTRADA',
+  'SIN_PERMISO', 'SIN_UBICACION', 'TRANSICION_INVALIDA', 'SIN_SESION',
+])
+
+interface ErrorBase {
+  message?: string
+  hint?: string | null
+  code?: string
+}
+
+/** Código estable de un error de la base, o null si no es uno de los nuestros. */
+export function hintDe(error: unknown): string | null {
+  const hint = (error as ErrorBase | null)?.hint
+  return hint && HINTS.has(hint) ? hint : null
+}
+
+/** Mensaje para la persona a partir de un error de la base. Decide por el código, no por el texto. */
+export function mensajeBase(error: unknown): string {
+  const e = (error ?? {}) as ErrorBase
+  if (hintDe(e)) return e.message ?? 'No se pudo completar la operación.'
+  if (e.code === '42501') return 'No tienes permiso para hacer este cambio.'
+  if (e.code === '23505') return 'Ya existe un registro con ese nombre.'
+  if (e.code === '23514') return 'Revisa los datos: hay un valor fuera de lo permitido.'
+  if (e.message?.includes('Failed to fetch')) return 'No hay conexión con el servidor. Revisa tu internet.'
+  return 'No pudimos guardar los cambios. Inténtalo de nuevo.'
+}

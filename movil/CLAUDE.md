@@ -4,7 +4,9 @@ Parte del repo ValpoCanchas: las reglas del proyecto están en `../CLAUDE.md` y 
 
 - Variables en `movil/.env` (valores públicos, están en el repo): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Para otro proyecto, `movil/.env.local`.
 - Cliente Supabase en `src/lib/supabase.ts`: la sesión se guarda con `expo-sqlite/localStorage` (recomendación de Expo SDK 58).
-- Rutas en `src/app/`: el inicio es público (catastro); `ingresar`, `registro` y `recuperar` solo sin sesión; `perfil` solo con sesión (`Stack.Protected` en `_layout.tsx`).
+- Rutas en `src/app/`: el inicio y `reservar/[recinto]` son públicos; `perfil` y `reservas` (Mis reservas) exigen sesión (`Stack.Protected` en `_layout.tsx`). `ingresar`, `registro` y `recuperar` NO llevan guardia: al terminar llaman a `volverTrasIngresar()` y regresan a la pantalla anterior. Con guardia, el router mandaba al mapa y se perdía la reserva en curso.
+- Reservas en `src/lib/reservas.ts`: `useDisponibilidad` (bloques que calcula la base), `useSolicitarReserva`, `useMisReservas`, `useCancelarReserva` y los hooks de tiempo real. Los errores se deciden por `hintDe(error)` (`src/lib/errores.ts`).
+- Fechas en `src/lib/fechas.ts`: todo en hora de Chile; los nombres de días y meses van escritos ahí para no depender del idioma del teléfono.
 - Colores en `src/tema.ts` (claro y oscuro según el sistema). Áreas táctiles de al menos `TACTIL` px.
 - Recuperar contraseña manda el enlace al panel web (Site URL de Supabase); ahí se crea la contraseña nueva.
 - Mapa en `src/componentes/MapaRecintos.tsx`: `react-native-maps` con Google en Android, agrupación con `supercluster`, pines como imágenes (`assets/pines/`, relleno = recibe reservas, hueco = catastro) y estilo oscuro local (`estiloMapaOscuro.ts`). No usar Map ID.

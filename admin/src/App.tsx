@@ -4,9 +4,12 @@ import Layout from './componentes/Layout'
 import { Aviso, Cargando, MarcoAcceso } from './componentes/ui'
 import { useSesion } from './lib/sesion'
 import { supabaseConfigurado } from './lib/supabase'
+import Calendario from './paginas/Calendario'
 import Ingresar from './paginas/Ingresar'
 import Inicio from './paginas/Inicio'
 import NuevaClave from './paginas/NuevaClave'
+import RecintoConfig from './paginas/RecintoConfig'
+import RecintoNuevo from './paginas/RecintoNuevo'
 import Recuperar from './paginas/Recuperar'
 import Registro from './paginas/Registro'
 
@@ -47,6 +50,9 @@ export default function App() {
       <Route path="/nueva-clave" element={<NuevaClave />} />
       <Route element={<Privada><Layout /></Privada>}>
         <Route index element={<Inicio />} />
+        <Route path="recintos/nuevo" element={<RecintoNuevo />} />
+        <Route path="recintos/:id" element={<RecintoConfig />} />
+        <Route path="recintos/:id/calendario" element={<Calendario />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

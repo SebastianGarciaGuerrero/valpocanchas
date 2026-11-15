@@ -61,21 +61,23 @@ interface BotonProps {
   cargando?: boolean
   variante?: 'primario' | 'secundario'
   icono?: NombreIcono
+  deshabilitado?: boolean
 }
 
-export function Boton({ texto, onPress, cargando, variante = 'primario', icono }: BotonProps) {
+export function Boton({ texto, onPress, cargando, variante = 'primario', icono, deshabilitado }: BotonProps) {
   const c = useTema()
   const primario = variante === 'primario'
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: cargando, busy: cargando }}
-      disabled={cargando}
+      accessibilityState={{ disabled: cargando || deshabilitado, busy: cargando }}
+      disabled={cargando || deshabilitado}
       onPress={onPress}
       style={({ pressed }) => [
         estilos.boton,
         primario ? { backgroundColor: c.primario } : { borderWidth: 1, borderColor: c.borde, backgroundColor: c.superficie },
         (pressed || cargando) && { opacity: 0.7 },
+        deshabilitado && { opacity: 0.45 },
       ]}
     >
       {cargando ? (
