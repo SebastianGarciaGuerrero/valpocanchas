@@ -40,6 +40,9 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 - [x] Tiempo real: la disponibilidad se actualiza sola (`ocupacion`) y también "Mis reservas" y el calendario del dueño (`reservas`). Medido: 1,6 s entre el bloqueo del dueño y el cambio en la pantalla del jugador.
 - [x] Panel del dueño: calendario semanal por cancha, aprobar o rechazar, bloquear horas, horas fijas, editar recinto, canchas, precios y horario.
 - [x] Panel del administrador general: catastro con búsqueda, crear y editar recintos, activar recinto con el correo del dueño, devolver al catastro u ocultar. Programado, pero falta probarlo con la cuenta de administración general (las pruebas automáticas usaron cuentas de dueño y jugador).
+- [x] Foto del recinto: el dueño la sube en el panel (se reduce sola a 1600 px) y la app la muestra en la ficha.
+- [x] Métricas por cancha y semana en el calendario: ocupación, reservas confirmadas, solicitudes por responder e ingresos estimados.
+- [x] Editar nombre y teléfono en el perfil de la app.
 - [ ] Activar el primer recinto real (Bellavista u otro) y probar el flujo en el celular.
 - **Entregable:** flujo jugador → dueño completo en dispositivos reales.
 

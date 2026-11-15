@@ -38,6 +38,7 @@ export interface Recinto {
   email_contacto: string | null
   sitio_web: string | null
   descripcion: string | null
+  imagen_url: string | null
   fuente: string
   horas_min_cancelacion: number
   canchas: Cancha[]
@@ -70,7 +71,7 @@ export const ETIQUETA_ESTADO: Record<EstadoRecinto, string> = {
 }
 
 const CAMPOS_RECINTO =
-  'id, nombre, direccion, sector, latitud, longitud, estado, admin_id, telefono_contacto, email_contacto, sitio_web, descripcion, fuente, horas_min_cancelacion, canchas(*), horarios_atencion(*), dueno:perfiles!admin_id(nombre_completo, telefono)'
+  'id, nombre, direccion, sector, latitud, longitud, estado, admin_id, telefono_contacto, email_contacto, sitio_web, descripcion, imagen_url, fuente, horas_min_cancelacion, canchas(*), horarios_atencion(*), dueno:perfiles!admin_id(nombre_completo, telefono)'
 
 export function useRecinto(id: number) {
   return useQuery({

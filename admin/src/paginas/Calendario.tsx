@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Aviso, Boton, Campo, Cargando, Seccion, Selector } from '../componentes/ui'
 import { mensajeBase } from '../lib/errores'
-import { diaCorto, diaLargo, DIAS_SEMANA, diaSemana, fechaChile, horaChile, horaCorta, lunesDe, ORDEN_DIAS, sumarDias } from '../lib/fechas'
+import { diaCorto, diaLargo, DIAS_SEMANA, diaSemana, fechaChile, formatoPrecio, horaChile, horaCorta, lunesDe, ORDEN_DIAS, sumarDias } from '../lib/fechas'
 import { useRecinto, type Cancha, type Recinto } from '../lib/recintos'
 import {
   titular,
@@ -160,6 +160,39 @@ function Pendientes({ recintoId }: { recintoId: number }) {
       )}
       {error && <div className="mt-3"><Aviso tono="error">{error}</Aviso></div>}
     </Seccion>
+  )
+}
+
+// ---------------------------------------------------------------- resumen de la semana
+
+/** Ocupación e ingresos estimados de la cancha en la semana, sobre los mismos datos de la grilla. */
+function ResumenSemana({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
+  const semana = useSemana(cancha.id, lunes)
+  if (!semana.data) return null
+  const bloques = semana.data.flatMap((d) => d.bloques.map((b) => d.reservas.find((r) => seTraslapan(r, b))))
+  const bloqueados = bloques.filter((r) => r?.tipo === 'bloqueo').length
+  const ocupados = bloques.filter((r) => r && r.tipo !== 'bloqueo' && r.estado === 'confirmada').length
+  const pendientes = bloques.filter((r) => r?.estado === 'pendiente').length
+  const ofrecidos = bloques.length - bloqueados
+  const ocupacion = ofrecidos > 0 ? Math.round((ocupados / ofrecidos) * 100) : 0
+  const ingresos = cancha.precio_hora !== null ? (ocupados * cancha.precio_hora * cancha.duracion_bloque_min) / 60 : null
+
+  const cifras = [
+    { valor: `${ocupacion}%`, etiqueta: 'Ocupación', detalle: `${ocupados} de ${ofrecidos} bloques` },
+    { valor: String(ocupados), etiqueta: 'Reservas confirmadas', detalle: 'Incluye horas fijas' },
+    { valor: String(pendientes), etiqueta: 'Por responder', detalle: 'Solicitudes de esta semana' },
+    { valor: ingresos !== null ? formatoPrecio(ingresos) : '—', etiqueta: 'Ingresos estimados', detalle: ingresos !== null ? 'Según el precio por hora' : 'Falta el precio de la cancha' },
+  ]
+  return (
+    <dl className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {cifras.map((c) => (
+        <div key={c.etiqueta} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+          <dt className="text-sm text-slate-500 dark:text-slate-400">{c.etiqueta}</dt>
+          <dd className="text-2xl font-semibold tabular-nums">{c.valor}</dd>
+          <dd className="text-xs text-slate-500 dark:text-slate-400">{c.detalle}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -389,6 +422,7 @@ export default function Calendario() {
             <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
               Semana del {diaLargo(lunes)} al {diaLargo(sumarDias(lunes, 6))}. Toca un bloque para ver sus opciones.
             </p>
+            <ResumenSemana cancha={cancha} lunes={lunes} />
             <Grilla key={`${cancha.id}-${lunes}`} cancha={cancha} lunes={lunes} />
           </Seccion>
           <HorasFijas key={cancha.id} recinto={r} cancha={cancha} />

@@ -1,3 +1,4 @@
+import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Animated, BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
@@ -11,7 +12,7 @@ import {
   type Recinto,
 } from '../lib/recintos'
 import { TACTIL, useTema } from '../tema'
-import { Icono, Punto } from './Icono'
+import { Icono, Punto, type NombreIcono } from './Icono'
 import { Boton } from './ui'
 
 const FUENTE: Record<Recinto['fuente'], string> = {
@@ -50,6 +51,22 @@ function FilaCancha({ cancha }: { cancha: Cancha }) {
         {cancha.iluminacion && <Etiqueta texto="Con iluminación" />}
       </View>
     </View>
+  )
+}
+
+function Accion({ icono, texto, onPress }: { icono: NombreIcono; texto: string; onPress: () => void }) {
+  const c = useTema()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [estilos.accion, { borderColor: c.borde, backgroundColor: c.superficie }, pressed && { opacity: 0.7 }]}
+    >
+      <Icono nombre={icono} color={c.primario} tam={22} />
+      <Text style={{ color: c.texto, fontSize: 13, fontWeight: '600' }} numberOfLines={1}>
+        {texto}
+      </Text>
+    </Pressable>
   )
 }
 
@@ -131,6 +148,15 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
       </View>
 
       <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={estilos.contenido} showsVerticalScrollIndicator={false}>
+        {r.imagen_url && (
+          <Image
+            source={r.imagen_url}
+            style={[estilos.foto, { backgroundColor: c.fondo }]}
+            contentFit="cover"
+            transition={150}
+            accessibilityLabel={`Foto de ${r.nombre}`}
+          />
+        )}
         <View style={[estilos.estado, { backgroundColor: activo ? c.exitoFondo : c.fondo }]}>
           <View style={estilos.estadoTitulo}>
             <Punto relleno={activo} color={activo ? c.exito : c.textoSuave} />
@@ -154,18 +180,13 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
           />
         )}
 
+        {/* Acciones compactas (ícono arriba, texto abajo): caben tres en una fila sin cortar el texto. */}
         <View style={estilos.acciones}>
-          <View style={{ flex: 1 }}>
-            <Boton texto="Cómo llegar" icono="ruta" variante={activo ? 'secundario' : 'primario'} onPress={() => abrir(comoLlegar)} />
-          </View>
+          <Accion icono="ruta" texto="Cómo llegar" onPress={() => abrir(comoLlegar)} />
           {telefono && (
             <>
-              <View style={{ flex: 1 }}>
-                <Boton texto="Llamar" icono="telefono" variante="secundario" onPress={() => abrir(`tel:${telefono}`)} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Boton texto="WhatsApp" icono="mensaje" variante="secundario" onPress={() => abrir(`https://wa.me/${soloDigitos(telefono)}`)} />
-              </View>
+              <Accion icono="telefono" texto="Llamar" onPress={() => abrir(`tel:${telefono}`)} />
+              <Accion icono="mensaje" texto="WhatsApp" onPress={() => abrir(`https://wa.me/${soloDigitos(telefono)}`)} />
             </>
           )}
         </View>
@@ -220,9 +241,11 @@ const estilos = StyleSheet.create({
   encabezado: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 10 },
   cerrar: { width: TACTIL - 4, height: TACTIL - 4, borderRadius: (TACTIL - 4) / 2, alignItems: 'center', justifyContent: 'center' },
   contenido: { paddingHorizontal: 20, paddingBottom: 20, gap: 12 },
+  foto: { width: '100%', height: 150, borderRadius: 12 },
   estado: { borderRadius: 12, padding: 12, gap: 4 },
   estadoTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   acciones: { flexDirection: 'row', gap: 8 },
+  accion: { flex: 1, minHeight: 60, borderWidth: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 6 },
   seccion: { fontSize: 15, fontWeight: '700', marginTop: 4 },
   cancha: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
   canchaTitulo: { flexDirection: 'row', alignItems: 'center', gap: 8 },

@@ -45,6 +45,7 @@ Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supa
 - **Tiempo real**: la app escucha los cambios de `ocupacion` filtrados por `cancha_id` y vuelve a pedir `disponibilidad`. "Mis reservas" y el calendario del panel escuchan `reservas` (Realtime respeta RLS).
 - **Bloques**: los calcula la base con `disponibilidad(cancha, fecha)`. La app y el calendario del panel los piden; ninguno decide por su cuenta qué hora existe o está libre.
 - **Horas fijas**: `crear_horario_fijo` crea una reserva confirmada por semana y salta las fechas que ya pasaron.
+- **Fotos**: bucket público `recintos` de Supabase Storage, una carpeta por recinto (`<id>/<archivo>.jpg`). Solo el dueño o la administración general suben y borran (políticas en la migración `fotos_recintos`). El panel reduce la imagen antes de subirla (`admin/src/lib/fotos.ts`) y guarda la URL en `recintos.imagen_url`.
 
 ## UI
 

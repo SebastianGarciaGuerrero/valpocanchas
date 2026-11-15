@@ -4,6 +4,7 @@ import { Area, Aviso, Boton, Campo, Cargando, Seccion, Selector } from '../compo
 import { leerCoordenadas } from '../lib/coordenadas'
 import { mensajeBase } from '../lib/errores'
 import { DIAS_SEMANA, formatoPrecio, horaCorta, ORDEN_DIAS } from '../lib/fechas'
+import { useCambiarFoto } from '../lib/fotos'
 import {
   ETIQUETA_ESTADO,
   NOMBRE_SUPERFICIE,
@@ -98,6 +99,56 @@ function FormDatos({ recinto }: { recinto: Recinto }) {
         Guardar datos
       </Boton>
     </form>
+  )
+}
+
+// ---------------------------------------------------------------- foto
+
+function SeccionFoto({ recinto }: { recinto: Recinto }) {
+  const cambiar = useCambiarFoto(recinto.id, recinto.imagen_url)
+  const [error, setError] = useState<string | null>(null)
+  // Los errores de la base se traducen; los de leer la imagen ya vienen escritos para la persona.
+  const alFallar = (err: unknown) => setError(err instanceof Error && !('code' in err) && !('statusCode' in err) ? err.message : mensajeBase(err))
+
+  return (
+    <div className="flex flex-wrap items-start gap-5">
+      {recinto.imagen_url ? (
+        <img src={recinto.imagen_url} alt={`Foto de ${recinto.nombre}`} className="aspect-video w-72 rounded-xl border border-slate-200 object-cover dark:border-slate-800" />
+      ) : (
+        <div className="flex aspect-video w-72 items-center justify-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-500 dark:border-slate-700">
+          Sin foto
+        </div>
+      )}
+      <div className="min-w-56 flex-1 space-y-3">
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium">{recinto.imagen_url ? 'Cambiar foto' : 'Subir foto'}</span>
+          <input
+            type="file"
+            name="foto"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={cambiar.isPending}
+            onChange={(e) => {
+              const archivo = e.target.files?.[0]
+              e.target.value = ''
+              if (!archivo) return
+              setError(null)
+              cambiar.mutate(archivo, { onError: alFallar })
+            }}
+            className="block w-full text-sm file:mr-3 file:h-10 file:rounded-lg file:border-0 file:bg-teal-700 file:px-4 file:font-medium file:text-white hover:file:bg-teal-800"
+          />
+          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+            JPG, PNG o WebP. Se reduce sola antes de subir, para que cargue rápido en el celular.
+          </span>
+        </label>
+        {cambiar.isPending && <p className="text-sm text-slate-500">Guardando la foto…</p>}
+        {error && <Aviso tono="error">{error}</Aviso>}
+        {recinto.imagen_url && (
+          <Boton variante="secundario" disabled={cambiar.isPending} onClick={() => cambiar.mutate(null, { onError: alFallar })}>
+            Quitar foto
+          </Boton>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -442,6 +493,9 @@ export default function RecintoConfig() {
       )}
       <Seccion titulo="Datos del recinto" descripcion="Lo que ve un jugador en la ficha del recinto.">
         <FormDatos key={r.id} recinto={r} />
+      </Seccion>
+      <Seccion titulo="Foto" descripcion="Aparece arriba en la ficha del recinto, en la app.">
+        <SeccionFoto recinto={r} />
       </Seccion>
       <Seccion titulo="Canchas y precios" descripcion="Las canchas no se borran: se desactivan y dejan de aparecer en la app.">
         <SeccionCanchas recinto={r} />
