@@ -33,3 +33,6 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# SQL armado por supabase/armar_base.py (se arma siempre desde las migraciones)
+supabase/base_completa.sql

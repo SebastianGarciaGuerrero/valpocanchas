@@ -41,3 +41,15 @@ jobs:
         run: |
           CANCHA=$(psql -X -At -c "select id from canchas where nombre = 'Cancha 1'")
           PSQL=psql ./supabase/tests/cp002_concurrencia.sh "$CANCHA"
+
+      - name: Cargar el catastro sobre el esquema
+        run: |
+          for f in supabase/datos/catastro_ind.sql supabase/datos/catastro_osm.sql supabase/datos/catastro_manual.sql; do
+            psql -X -q -v ON_ERROR_STOP=1 -f "$f"
+          done
+          # Idempotente: una segunda carga no duplica nada.
+          ANTES=$(psql -X -At -c "select count(*) from recintos")
+          for f in supabase/datos/catastro_*.sql; do psql -X -q -v ON_ERROR_STOP=1 -f "$f"; done
+          DESPUES=$(psql -X -At -c "select count(*) from recintos")
+          echo "Recintos: $ANTES antes y $DESPUES después de cargar dos veces"
+          test "$ANTES" = "$DESPUES"

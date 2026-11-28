@@ -24,7 +24,7 @@ export function mensajeAuth(error: AuthError | null | undefined): string | null 
 // acompaña a cada uno ya viene en español y pensado para la persona.
 const HINTS = new Set([
   'HORARIO_OCUPADO', 'NO_DISPONIBLE', 'FUERA_DE_PLAZO', 'LIMITE_RESERVAS', 'NO_ENCONTRADA',
-  'SIN_PERMISO', 'SIN_UBICACION', 'TRANSICION_INVALIDA', 'SIN_SESION',
+  'SIN_PERMISO', 'SIN_UBICACION', 'TRANSICION_INVALIDA', 'SIN_SESION', 'NO_VIGENTE',
 ])
 
 interface ErrorBase {

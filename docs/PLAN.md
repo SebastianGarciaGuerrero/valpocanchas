@@ -20,7 +20,7 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 - [x] Repo en GitHub, proyecto Supabase (quedó en us-west-2), cuenta Expo y clave de Google Maps para Android.
 - [x] Migraciones aplicadas en Supabase; las pruebas de la base corren en GitHub Actions.
 - [x] Catastro cargado: 6 recintos del IND (coordenadas leídas de sus enlaces de Google Maps) y 45 de OpenStreetMap, 62 canchas.
-- [ ] Planilla de complejos privados (nombre, dirección, teléfono, Instagram, canchas y precios).
+- [ ] Planilla de complejos privados (nombre, dirección, teléfono, Instagram, canchas y precios). El importador ya existe: llenar `datos/fuentes/privados_*.csv` y correr `python datos/importar_planilla.py`.
 - [x] `movil/` (Expo SDK 58, Expo Router, TS) y `admin/` (Vite, React, TS, Tailwind) con registro, inicio de sesión y recuperar contraseña, probados contra Supabase.
 - [ ] Probar en tu celular con Expo Go y en el navegador; registrarte y quedar como administrador general.
 - **Entregable:** inicio de sesión en web y móvil, y recintos reales en la base.
@@ -48,10 +48,14 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 
 ## Semana 4 (30 de noviembre al 6 de diciembre): pruebas reales y presentación
 
-- [ ] Lunes 30 a miércoles 2: prueba con el administrador real y 10 jugadores (encuesta en Google Forms); CP-001 y CP-002 con dos celulares; corrección de errores.
-- [ ] Jueves 3: congelar funcionalidades; proyecto Supabase de producción; publicar en Vercel; APK final.
-- [ ] Viernes 4 y sábado 5: actualizar la presentación con capturas y cifras reales; grabar un video de respaldo de la demo; ensayar.
-- [ ] Domingo 6: holgura.
+Cambio del 28 de noviembre: el proyecto de producción se crea **antes** de las pruebas, para que el dueño y los jugadores se registren una sola vez y sus datos queden para la demo. Procesos y diagramas en `docs/PROCESOS.md`.
+
+- [x] Preparado en el repo: `supabase/armar_base.py` (base completa), plantillas de correo en español, consultas de métricas y de superadmin, perfil de EAS que entrega el APK 1.0.0, tarea diaria que mantiene Supabase activo, clubes OODD sugeridos en horas fijas, importador de la planilla y los procedimientos `docs/PRODUCCION.md`, `docs/PRUEBAS.md` y `docs/DEMO.md`.
+- [ ] Sábado 28 y domingo 29: restaurar el proyecto actual (estaba pausado); crear `valpocanchas-prod` en São Paulo; SMTP con Brevo; publicar en Vercel; APK de prueba apuntando a producción; activar el primer recinto real (`docs/PRODUCCION.md`).
+- [ ] Lunes 30 a miércoles 2: prueba con el administrador real y 10 jugadores (encuesta en Google Forms); CP-001 y CP-002 con dos celulares; corrección de errores (`docs/PRUEBAS.md`).
+- [ ] Jueves 3: congelar funcionalidades; APK final 1.0.0 (`--profile production`).
+- [ ] Viernes 4 y sábado 5: actualizar la presentación con capturas y cifras reales (`supabase/consultas/metricas_piloto.sql`); grabar un video de respaldo de la demo; ensayar (`docs/DEMO.md`).
+- [ ] Domingo 6: holgura y lista del día anterior.
 
 ## Si vamos atrasados, se recorta en este orden
 
@@ -64,12 +68,12 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 
 | Riesgo | Qué hacemos |
 |---|---|
-| Supabase gratis pausa los proyectos que pasan una semana sin uso | Usarlo a diario y abrirlo el día antes de la defensa |
+| Supabase gratis pausa los proyectos que pasan una semana sin uso (pasó el 28 de noviembre) | Tarea diaria `.github/workflows/mantener-activo.yml` (corre desde `main`) y abrirlo el día antes de la defensa |
 | EAS Build gratis tiene cola de espera | No dejar el APK para el último día |
 | El catastro IND trae pocos recintos | Complementar con OpenStreetMap y la planilla manual |
 | La transparencia municipal demora hasta 20 días hábiles | Pedirla esta semana |
 | Mala señal 4G en la sala | Video de respaldo de la demo |
-| El correo gratis de Supabase solo envía a tu cuenta y 2 por hora | Confirmación de correo desactivada en el prototipo. Antes de las pruebas con jugadores, configurar un SMTP propio (Brevo o Resend) para recuperar contraseñas y tener los correos en español |
+| El correo gratis de Supabase solo envía a tu cuenta y 2 por hora | Confirmación de correo desactivada en el prototipo. Antes de las pruebas con jugadores, SMTP con Brevo y plantillas en español (`docs/PRODUCCION.md`, sección B) |
 
 ## Pantallas
 
@@ -100,7 +104,7 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 - Un jugador puede tener como máximo 3 reservas futuras activas.
 - Se reserva como máximo 30 días hacia adelante.
 - Los bloques parten a la hora de apertura y duran lo que diga la cancha (60, 90 o 120 minutos).
-- Supabase quedó en la región us-west-2 (Oregón): unos 100 a 150 ms más por consulta que São Paulo. Aceptable para el prototipo.
+- Supabase de desarrollo quedó en la región us-west-2 (Oregón): unos 100 a 150 ms más por consulta que São Paulo. El proyecto de producción (`valpocanchas-prod`) va en São Paulo.
 - La URL y la clave *publishable* de Supabase están en `admin/.env` y `movil/.env`, dentro del repo: son públicas por diseño (van dentro de la app) y la seguridad la dan las políticas RLS. La clave secreta nunca va al repo.
 - El asesor de seguridad de Supabase deja 9 advertencias: son las funciones que la app llama a propósito (reservar, cancelar, responder, bloquear, horas fijas, activar recinto y disponibilidad). Cada una valida por dentro quién la llama. Las funciones internas están en el esquema `privado`, que la API no publica.
 - Mapa: Google Maps en la app y OpenStreetMap en el panel web. En Android el mapa sin Map ID no se cobra por carga; Google solo pide una cuenta de facturación. El catastro es independiente del proveedor de mapas, así que más adelante se puede pasar a MapLibre + OpenStreetMap sin tocar los datos.

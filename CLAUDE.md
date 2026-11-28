@@ -13,8 +13,9 @@ ValpoCanchas: proyecto de título (IACC, Técnico Superior en Informática). Cat
 - `admin/`: panel web para dueños y administración general. Vite + React + TypeScript + Tailwind + TanStack Query. Se publica en Vercel. Páginas: catastro o mis recintos (`Inicio`), configuración del recinto (`RecintoConfig`: datos, canchas, horario y activación), `RecintoNuevo` y `Calendario` (solicitudes, grilla semanal, horas fijas). Las coordenadas se pegan como "latitud, longitud" (`lib/coordenadas.ts`).
 - `supabase/migrations/`: esquema SQL escrito a mano, una migración por cambio (`AAAAMMDDHHMMSS_descripcion.sql`).
 - `supabase/tests/`: pruebas de las reglas en la base. Corren en GitHub Actions (`.github/workflows/pruebas-bd.yml`).
-- `datos/`: scripts de importación (catastro IND, OpenStreetMap, planilla manual) y los archivos fuente.
-- `docs/`: plan y decisiones.
+- `datos/`: scripts de importación (catastro IND, OpenStreetMap, planilla manual, organizaciones OODD) y los archivos fuente.
+- `supabase/consultas/`: SQL de solo lectura para el SQL Editor (métricas del piloto) y la asignación del superadmin. `supabase/plantillas/`: correos de Auth en español.
+- `docs/`: plan (`PLAN.md`), procesos y diagramas (`PROCESOS.md`), producción (`PRODUCCION.md`), pruebas reales (`PRUEBAS.md`) y demo (`DEMO.md`). Los procedimientos se escriben con reglas ASD-STE100 en español (ver `PROCESOS.md`, sección 1).
 
 ## Comandos
 
@@ -25,16 +26,19 @@ cd movil && npm install && npx expo start                  # app: escanear el QR
 cd movil && npx tsc --noEmit && npx expo lint              # revisar la app
 python datos/importar_catastro.py                          # regenera supabase/datos/catastro_ind.sql
 python datos/importar_osm.py [--descargar]                 # regenera supabase/datos/catastro_osm.sql
+python datos/importar_planilla.py                          # regenera supabase/datos/catastro_manual.sql
+python datos/importar_organizaciones.py                    # regenera admin/src/datos/clubes.ts
+python supabase/armar_base.py [--aplicar <ref>]            # SQL completo de una base nueva
 ```
 
 Pruebas de la base: ver `.github/workflows/pruebas-bd.yml` (Postgres 16 + `supabase/tests/`).
-Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supabase/datos/catastro_ind.sql` y `catastro_osm.sql`.
+Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supabase/datos/catastro_ind.sql`, `catastro_osm.sql` y `catastro_manual.sql` (`supabase/armar_base.py` los junta). La tarea `mantener-activo.yml` consulta la base a diario para que Supabase no la pause.
 
 ## Reglas (no negociables)
 
 - **La base es la fuente de verdad.** Toda escritura en `reservas` pasa por funciones RPC: `solicitar_reserva`, `cancelar_reserva`, `responder_reserva`, `bloquear_horario`, `crear_horario_fijo`, `terminar_horario_fijo`. Los recintos se activan con `activar_recinto_por_correo` (el panel no conoce los id de usuario) y cambian de estado con `cambiar_estado_recinto`. Nunca insertar ni actualizar `reservas` desde el cliente.
 - **Sin traslapes**: la restricción `reservas_sin_traslape` (exclusión por rango de tiempo) es la que impide la doble reserva. No confiar en validaciones del frontend.
-- **Errores**: cada RPC levanta un `hint` estable (`HORARIO_OCUPADO`, `NO_DISPONIBLE`, `FUERA_DE_PLAZO`, `LIMITE_RESERVAS`, `NO_ENCONTRADA`, `SIN_PERMISO`, `SIN_UBICACION`, `TRANSICION_INVALIDA`, `SIN_SESION`). El frontend decide por el `hint`, no por el texto.
+- **Errores**: cada RPC levanta un `hint` estable (`HORARIO_OCUPADO`, `NO_DISPONIBLE`, `FUERA_DE_PLAZO`, `LIMITE_RESERVAS`, `NO_ENCONTRADA`, `SIN_PERMISO`, `SIN_UBICACION`, `TRANSICION_INVALIDA`, `SIN_SESION`, `NO_VIGENTE`). El frontend decide por el `hint`, no por el texto.
 - **Sin DELETE**: un recinto se oculta (`estado = 'oculto'`), una cancha se desactiva (`activa = false`). Solo `horarios_atencion` admite borrar filas.
 - **Tabla nueva** → RLS activado, `revoke` + `grant` explícitos (Supabase da todo a `anon`/`authenticated` por defecto) y pruebas en `supabase/tests/reglas_reserva.test.sql`.
 - **Fechas** en `timestamptz`; los bloques se arman y se muestran en `America/Santiago`. Nunca usar `toISOString()` para mostrar fechas.
@@ -58,6 +62,6 @@ Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supa
 ## Fuentes de datos
 
 - Catastro IND (transparencia BA002T0007721): recintos fiscales. En la comuna son 5 recintos y 7 sectores. Cada sector, que trae su propio enlace de Google Maps, se importa como un recinto aparte.
-- Organizaciones deportivas de Valparaíso (transparencia OODD): 456 organizaciones sin dirección. Sirven como lista de clubes para horas fijas y como argumento de demanda.
+- Organizaciones deportivas de Valparaíso (transparencia OODD): 456 filas, 454 organizaciones sin dirección (163 declaran fútbol). El panel las sugiere al crear una hora fija (`admin/src/datos/clubes.ts`) y sirven como argumento de demanda.
 - OpenStreetMap (`leisure=pitch`): mostrar la atribución "© OpenStreetMap contributors" donde aparezcan esos datos (licencia ODbL).
-- Planilla manual de complejos privados.
+- Planilla manual de complejos privados: `datos/fuentes/privados_recintos.csv` y `privados_canchas.csv` (formato en `datos/importar_planilla.py`).

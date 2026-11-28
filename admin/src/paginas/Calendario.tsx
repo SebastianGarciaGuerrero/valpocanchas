@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Aviso, Boton, Campo, Cargando, Seccion, Selector } from '../componentes/ui'
+import { CLUBES } from '../datos/clubes'
 import { mensajeBase } from '../lib/errores'
 import { diaCorto, diaLargo, DIAS_SEMANA, diaSemana, fechaChile, formatoPrecio, horaChile, horaCorta, lunesDe, ORDEN_DIAS, sumarDias } from '../lib/fechas'
 import { useRecinto, type Cancha, type Recinto } from '../lib/recintos'
@@ -323,7 +324,19 @@ function HorasFijas({ recinto, cancha }: { recinto: Recinto; cancha: Cancha }) {
       )}
       <form onSubmit={enviar} className="grid items-end gap-4 md:grid-cols-5" noValidate>
         <div className="md:col-span-2">
-          <Campo etiqueta="Equipo o persona" name="titular" placeholder="Los Galácticos" />
+          <Campo
+            etiqueta="Equipo o persona"
+            name="titular"
+            placeholder="Busca un club de Valparaíso o escribe un nombre"
+            list="clubes-valparaiso"
+            autoComplete="off"
+          />
+          {/* Nómina de organizaciones deportivas del IND (datos/importar_organizaciones.py). */}
+          <datalist id="clubes-valparaiso">
+            {CLUBES.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </div>
         <Selector etiqueta="Día" name="dia" value={dia} onChange={(e) => setDia(Number(e.target.value))}>
           {ORDEN_DIAS.map((d) => (
