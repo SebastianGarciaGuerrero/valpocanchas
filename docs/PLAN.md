@@ -51,7 +51,8 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 Cambio del 28 de noviembre: el proyecto de producción se crea **antes** de las pruebas, para que el dueño y los jugadores se registren una sola vez y sus datos queden para la demo. Procesos y diagramas en `docs/PROCESOS.md`.
 
 - [x] Preparado en el repo: `supabase/armar_base.py` (base completa), plantillas de correo en español, consultas de métricas y de superadmin, perfil de EAS que entrega el APK 1.0.0, tarea diaria que mantiene Supabase activo, clubes OODD sugeridos en horas fijas, importador de la planilla y los procedimientos `docs/PRODUCCION.md`, `docs/PRUEBAS.md` y `docs/DEMO.md`.
-- [ ] Sábado 28 y domingo 29: restaurar el proyecto actual (estaba pausado); crear `valpocanchas-prod` en São Paulo; SMTP con Brevo; publicar en Vercel; APK de prueba apuntando a producción; activar el primer recinto real (`docs/PRODUCCION.md`).
+- [x] Domingo 29: proyecto actual restaurado; `valpocanchas-prod` creado en São Paulo con la base completa (51 recintos, 62 canchas); `admin/.env` y `movil/.env` apuntan a producción.
+- [ ] Domingo 29: SMTP con Brevo; publicar en Vercel; APK de prueba apuntando a producción; activar el primer recinto real (`docs/PRODUCCION.md`).
 - [ ] Lunes 30 a miércoles 2: prueba con el administrador real y 10 jugadores (encuesta en Google Forms); CP-001 y CP-002 con dos celulares; corrección de errores (`docs/PRUEBAS.md`).
 - [ ] Jueves 3: congelar funcionalidades; APK final 1.0.0 (`--profile production`).
 - [ ] Viernes 4 y sábado 5: actualizar la presentación con capturas y cifras reales (`supabase/consultas/metricas_piloto.sql`); grabar un video de respaldo de la demo; ensayar (`docs/DEMO.md`).

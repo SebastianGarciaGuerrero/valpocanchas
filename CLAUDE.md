@@ -9,7 +9,7 @@ ValpoCanchas: proyecto de título (IACC, Técnico Superior en Informática). Cat
 ## Estructura
 
 - `movil/`: app de jugadores. Expo (React Native) + TypeScript + Expo Router + react-native-maps (Google en Android) + TanStack Query + supabase-js. Se entrega como APK (EAS Build).
-  Cuenta Expo: `zvztn`. Proyecto Supabase: `valpocanchas`.
+  Cuenta Expo: `zvztn`. Supabase: producción `valpocanchas-prod` (São Paulo, ref `ujfkyomfwigkorcihtbs`, el que usan `admin/.env` y `movil/.env`) y desarrollo `valpocanchas` (Oregón).
 - `admin/`: panel web para dueños y administración general. Vite + React + TypeScript + Tailwind + TanStack Query. Se publica en Vercel. Páginas: catastro o mis recintos (`Inicio`), configuración del recinto (`RecintoConfig`: datos, canchas, horario y activación), `RecintoNuevo` y `Calendario` (solicitudes, grilla semanal, horas fijas). Las coordenadas se pegan como "latitud, longitud" (`lib/coordenadas.ts`).
 - `supabase/migrations/`: esquema SQL escrito a mano, una migración por cambio (`AAAAMMDDHHMMSS_descripcion.sql`).
 - `supabase/tests/`: pruebas de las reglas en la base. Corren en GitHub Actions (`.github/workflows/pruebas-bd.yml`).
