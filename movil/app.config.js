@@ -19,5 +19,23 @@ export default ({ config }) => ({
       { locationWhenInUsePermission: 'ValpoCanchas usa tu ubicación para mostrarte las canchas más cercanas.' },
     ],
     ['react-native-maps', { androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY }],
+    // Expo SDK 58 activa R8 en los builds de producción. R8 borra el constructor de
+    // androidx.work.impl.WorkDatabase_Impl (WorkManager 2.9.1, que trae react-native-maps) y la app
+    // se cierra al abrir. Sin R8 la app queda igual que en Expo Go; las reglas protegen ese constructor
+    // si algún día se vuelve a activar R8.
+    // https://github.com/react-native-maps/react-native-maps/issues/6044
+    [
+      'expo-build-properties',
+      {
+        android: {
+          enableMinifyInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
+          extraProguardRules: [
+            '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+            '-keep class * extends androidx.work.InputMerger { <init>(); }',
+          ].join('\n'),
+        },
+      },
+    ],
   ],
 })

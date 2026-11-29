@@ -36,3 +36,7 @@ __pycache__/
 
 # SQL armado por supabase/armar_base.py (se arma siempre desde las migraciones)
 supabase/base_completa.sql
+
+# Carpetas nativas generadas (Continuous Native Generation)
+movil/android/
+movil/ios/
