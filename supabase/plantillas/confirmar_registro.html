@@ -1,0 +1,14 @@
+<!-- Supabase > Authentication > Emails > Confirm signup
+     Asunto: Confirma tu cuenta de ValpoCanchas -->
+<div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #0f172a;">
+  <h2 style="color: #0F766E;">Bienvenido a ValpoCanchas</h2>
+  <p>Hola. Recibimos un registro con este correo ({{ .Email }}).</p>
+  <p>Para activar tu cuenta, toca el botón:</p>
+  <p>
+    <a href="{{ .ConfirmationURL }}"
+       style="display: inline-block; background: #0F766E; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none;">
+      Confirmar mi cuenta
+    </a>
+  </p>
+  <p style="font-size: 13px; color: #475569;">Si no te registraste, ignora este correo. Nadie puede usar tu correo sin este enlace.</p>
+</div>

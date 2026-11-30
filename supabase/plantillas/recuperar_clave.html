@@ -1,0 +1,14 @@
+<!-- Supabase > Authentication > Emails > Reset password
+     Asunto: Crea una contraseña nueva en ValpoCanchas -->
+<div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #0f172a;">
+  <h2 style="color: #0F766E;">Contraseña nueva</h2>
+  <p>Hola. Pediste crear una contraseña nueva para {{ .Email }}.</p>
+  <p>Toca el botón. Se abre el panel web de ValpoCanchas y ahí escribes la contraseña nueva.</p>
+  <p>
+    <a href="{{ .ConfirmationURL }}"
+       style="display: inline-block; background: #0F766E; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none;">
+      Crear contraseña nueva
+    </a>
+  </p>
+  <p style="font-size: 13px; color: #475569;">El enlace sirve una sola vez y vence en 1 hora. Si no lo pediste, ignora este correo: tu contraseña no cambia.</p>
+</div>

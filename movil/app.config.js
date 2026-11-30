@@ -1,6 +1,15 @@
 // Extiende app.json con lo que depende del entorno.
 // La clave de Google Maps NO va en el repo: se guarda en Expo (eas env:set) y llega aquí al
 // generar el APK. En Expo Go no hace falta: el mapa usa la clave de Expo Go.
+// Sin la clave, el mapa de Google se cierra al abrir la app en Android (la primera pantalla es el
+// mapa). En los servidores de EAS (EAS_BUILD=true) el build se detiene antes de entregar un APK roto.
+if (process.env.EAS_BUILD === 'true' && !process.env.GOOGLE_MAPS_API_KEY) {
+  throw new Error(
+    'Falta GOOGLE_MAPS_API_KEY en el entorno de EAS de este perfil. Guárdala con: ' +
+      'npx eas-cli@latest env:set --name GOOGLE_MAPS_API_KEY --value <clave> --environment <preview|production> --visibility sensitive',
+  )
+}
+
 export default ({ config }) => ({
   ...config,
   plugins: [
@@ -10,5 +19,23 @@ export default ({ config }) => ({
       { locationWhenInUsePermission: 'ValpoCanchas usa tu ubicación para mostrarte las canchas más cercanas.' },
     ],
     ['react-native-maps', { androidGoogleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY }],
+    // Expo SDK 58 activa R8 en los builds de producción. R8 borra el constructor de
+    // androidx.work.impl.WorkDatabase_Impl (WorkManager 2.9.1, que trae react-native-maps) y la app
+    // se cierra al abrir. Sin R8 la app queda igual que en Expo Go; las reglas protegen ese constructor
+    // si algún día se vuelve a activar R8.
+    // https://github.com/react-native-maps/react-native-maps/issues/6044
+    [
+      'expo-build-properties',
+      {
+        android: {
+          enableMinifyInReleaseBuilds: false,
+          enableShrinkResourcesInReleaseBuilds: false,
+          extraProguardRules: [
+            '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+            '-keep class * extends androidx.work.InputMerger { <init>(); }',
+          ].join('\n'),
+        },
+      },
+    ],
   ],
 })

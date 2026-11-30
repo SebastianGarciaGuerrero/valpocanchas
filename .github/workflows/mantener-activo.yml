@@ -1,0 +1,35 @@
+name: Mantener Supabase activo
+
+# Supabase gratis pausa un proyecto que pasa 7 días sin uso. Esta tarea hace una consulta
+# real a la base una vez al día, con los mismos valores públicos que usan el panel y la app.
+# Si falla, GitHub te avisa por correo: abre el proyecto en Supabase y restáuralo.
+on:
+  schedule:
+    - cron: '17 13 * * *' # todos los días a las 13:17 UTC (10:17 en Chile en verano)
+  workflow_dispatch:
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Consultar el catastro
+        run: |
+          set -euo pipefail
+          # Lee la URL y la clave publishable del panel y de la app (si apuntan a proyectos
+          # distintos, consulta los dos).
+          for archivo in admin/.env movil/.env; do
+            url=$(grep -E '^(VITE|EXPO_PUBLIC)_SUPABASE_URL=' "$archivo" | cut -d= -f2-)
+            clave=$(grep -E '^(VITE|EXPO_PUBLIC)_SUPABASE_PUBLISHABLE_KEY=' "$archivo" | cut -d= -f2-)
+            echo "$url $clave"
+          done | sort -u | while read -r url clave; do
+            codigo=$(curl -s -o respuesta.json -w '%{http_code}' --max-time 30 \
+              "$url/rest/v1/recintos?select=id&limit=1" -H "apikey: $clave")
+            echo "$url -> HTTP $codigo"
+            if [ "$codigo" != "200" ]; then
+              cat respuesta.json || true
+              echo "::error::Supabase no respondió en $url. Revisa si el proyecto está pausado."
+              exit 1
+            fi
+          done
