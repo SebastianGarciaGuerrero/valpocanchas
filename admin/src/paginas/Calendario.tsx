@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { Aviso, Boton, Campo, Cargando, Seccion, Selector } from '../componentes/ui'
 import { CLUBES } from '../datos/clubes'
 import { mensajeBase } from '../lib/errores'
@@ -136,6 +136,7 @@ function Pendientes({ recintoId }: { recintoId: number }) {
   }
 
   return (
+    <div id="solicitudes" className="scroll-mt-6">
     <Seccion titulo={`Solicitudes por responder (${lista.length})`} descripcion="Una solicitud ya ocupa su bloque: si la rechazas, la hora queda libre de nuevo.">
       {lista.length === 0 ? (
         <p className="text-sm text-slate-500 dark:text-slate-400">No hay solicitudes pendientes.</p>
@@ -161,6 +162,7 @@ function Pendientes({ recintoId }: { recintoId: number }) {
       )}
       {error && <div className="mt-3"><Aviso tono="error">{error}</Aviso></div>}
     </Seccion>
+    </div>
   )
 }
 
@@ -371,6 +373,12 @@ export default function Calendario() {
   const [canchaId, setCanchaId] = useState<number | null>(null)
   const [lunes, setLunes] = useState(() => lunesDe(fechaChile()))
   useCalendarioEnVivo()
+  // Desde el aviso del inicio se llega con #solicitudes: baja directo a esa sección.
+  const { hash } = useLocation()
+  const cargado = recinto.isSuccess
+  useEffect(() => {
+    if (cargado && hash === '#solicitudes') document.getElementById('solicitudes')?.scrollIntoView({ behavior: 'smooth' })
+  }, [cargado, hash])
 
   if (recinto.isPending) return <Cargando />
   if (recinto.isError) return <Aviso tono="error">No pudimos cargar el recinto. Revisa tu conexión.</Aviso>

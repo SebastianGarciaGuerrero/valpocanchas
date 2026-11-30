@@ -1,7 +1,7 @@
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
-import { useEffect, useState } from 'react'
-import { Animated, BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { Animated, BackHandler, Linking, PanResponder, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   formatoPrecio,
@@ -89,11 +89,34 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
   const { height } = useWindowDimensions()
   const margen = useSafeAreaInsets()
   const [entrada] = useState(() => new Animated.Value(0))
+  // Desplazamiento hacia abajo mientras la persona arrastra el tirador (0 = en su lugar).
+  const [arrastre] = useState(() => new Animated.Value(0))
 
   useEffect(() => {
     entrada.setValue(0)
+    arrastre.setValue(0)
     Animated.timing(entrada, { toValue: 1, duration: 180, useNativeDriver: true }).start()
-  }, [entrada, r.id])
+  }, [entrada, arrastre, r.id])
+
+  // Arrastrar el tirador (o el encabezado) hacia abajo cierra la ficha, igual que la X.
+  // Un arrastre corto vuelve el panel a su lugar. Tocar la X sigue funcionando: el gesto solo
+  // empieza cuando el dedo se mueve hacia abajo.
+  const gesto = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderMove: (_, g) => arrastre.setValue(Math.max(0, g.dy)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dy > 90 || g.vy > 0.9) {
+            Animated.timing(arrastre, { toValue: height, duration: 180, useNativeDriver: true }).start(() => onCerrar())
+          } else {
+            Animated.spring(arrastre, { toValue: 0, useNativeDriver: true, bounciness: 4 }).start()
+          }
+        },
+        onPanResponderTerminate: () => Animated.spring(arrastre, { toValue: 0, useNativeDriver: true }).start(),
+      }),
+    [arrastre, height, onCerrar],
+  )
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -119,11 +142,15 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
           maxHeight: height * 0.58,
           paddingBottom: margen.bottom,
           opacity: entrada,
-          transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [32, 0] }) }],
+          transform: [{ translateY: Animated.add(entrada.interpolate({ inputRange: [0, 1], outputRange: [32, 0] }), arrastre) }],
         },
       ]}
     >
-      <View style={[estilos.tirador, { backgroundColor: c.borde }]} />
+      <View {...gesto.panHandlers}>
+      {/* Con lector de pantalla se cierra con la X; el tirador es solo para el dedo. */}
+      <View style={estilos.zonaTirador} importantForAccessibility="no-hide-descendants">
+        <View style={[estilos.tirador, { backgroundColor: c.textoSuave }]} />
+      </View>
 
       <View style={estilos.encabezado}>
         <View style={{ flex: 1, gap: 2 }}>
@@ -145,6 +172,7 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
         >
           <Icono nombre="cerrar" color={c.texto} tam={20} />
         </Pressable>
+      </View>
       </View>
 
       <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={estilos.contenido} showsVerticalScrollIndicator={false}>
@@ -237,8 +265,10 @@ const estilos = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: -4 },
   },
-  tirador: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginTop: 8 },
-  encabezado: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 10 },
+  // Zona alta (más de 24 px) para agarrar el tirador con el dedo; el encabezado también sirve para arrastrar.
+  zonaTirador: { alignItems: 'center', paddingTop: 10, paddingBottom: 6 },
+  tirador: { width: 44, height: 5, borderRadius: 3, opacity: 0.6 },
+  encabezado: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 10 },
   cerrar: { width: TACTIL - 4, height: TACTIL - 4, borderRadius: (TACTIL - 4) / 2, alignItems: 'center', justifyContent: 'center' },
   contenido: { paddingHorizontal: 20, paddingBottom: 20, gap: 12 },
   foto: { width: '100%', height: 150, borderRadius: 12 },

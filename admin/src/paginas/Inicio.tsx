@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Aviso } from '../componentes/ui'
+import { diaCorto, fechaChile, horaChile } from '../lib/fechas'
 import { ETIQUETA_ESTADO, type EstadoRecinto } from '../lib/recintos'
+import { titular, useCalendarioEnVivo, usePendientesPorRecinto, type PendientesRecinto } from '../lib/reservas'
 import { useSesion } from '../lib/sesion'
 import { supabase } from '../lib/supabase'
 
@@ -50,8 +52,71 @@ function Cifra({ valor, etiqueta }: { valor: number; etiqueta: string }) {
   )
 }
 
+const enlaceSolicitudes = (recintoId: number) => `/recintos/${recintoId}/calendario#solicitudes`
+
+/** Contador de solicitudes por responder. Lleva número y texto, no solo color. */
+function Contador({ total }: { total: number }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-100">
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+        <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      </svg>
+      {total} {total === 1 ? 'solicitud' : 'solicitudes'}
+    </span>
+  )
+}
+
+/**
+ * Aviso arriba del inicio: solicitudes que esperan respuesta, con acceso directo a cada recinto.
+ * Se actualiza solo (Realtime sobre reservas) y pone el total en el título de la pestaña.
+ */
+function AvisoSolicitudes({ pendientes, nombres }: { pendientes: PendientesRecinto[]; nombres: Map<number, string> }) {
+  const total = pendientes.reduce((s, p) => s + p.total, 0)
+  useEffect(() => {
+    const titulo = 'ValpoCanchas · Panel'
+    document.title = total > 0 ? `(${total}) ${titulo}` : titulo
+    return () => {
+      document.title = titulo
+    }
+  }, [total])
+  if (total === 0) return null
+
+  return (
+    <section
+      aria-live="polite"
+      className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 dark:border-amber-700 dark:bg-amber-950/40"
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <Contador total={total} />
+        <h2 className="text-lg font-semibold">
+          {total === 1 ? 'Tienes 1 solicitud de reserva por responder' : `Tienes ${total} solicitudes de reserva por responder`}
+        </h2>
+      </div>
+      <ul className="mt-4 divide-y divide-amber-200 dark:divide-amber-900/60">
+        {pendientes.map((p) => (
+          <li key={p.recintoId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div className="min-w-48">
+              <div className="font-medium">
+                {nombres.get(p.recintoId) ?? 'Recinto'} · {p.total} {p.total === 1 ? 'solicitud' : 'solicitudes'}
+              </div>
+              <div className="text-sm text-slate-600 dark:text-slate-300">
+                Próxima: {titular(p.proxima)}, {diaCorto(fechaChile(p.proxima.inicio))} a las {horaChile(p.proxima.inicio)}
+                {p.proxima.cancha?.nombre ? ` · ${p.proxima.cancha.nombre}` : ''}
+              </div>
+            </div>
+            <Link to={enlaceSolicitudes(p.recintoId)} className={CLASE_BOTON}>
+              Responder
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** Administración general: todo el catastro, con búsqueda. */
-function Catastro({ recintos }: { recintos: RecintoResumen[] }) {
+function Catastro({ recintos, pendientes }: { recintos: RecintoResumen[]; pendientes: Map<number, PendientesRecinto> }) {
   const [busqueda, setBusqueda] = useState('')
   const [estado, setEstado] = useState<EstadoRecinto | 'todos'>('todos')
   const aguja = busqueda.trim().toLowerCase()
@@ -102,9 +167,16 @@ function Catastro({ recintos }: { recintos: RecintoResumen[] }) {
             {visibles.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-3">
-                  <Link to={`/recintos/${r.id}`} className={CLASE_ENLACE}>
-                    {r.nombre}
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link to={`/recintos/${r.id}`} className={CLASE_ENLACE}>
+                      {r.nombre}
+                    </Link>
+                    {pendientes.has(r.id) && (
+                      <Link to={enlaceSolicitudes(r.id)} aria-label={`Responder solicitudes de ${r.nombre}`}>
+                        <Contador total={pendientes.get(r.id)!.total} />
+                      </Link>
+                    )}
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{r.sector ?? '—'}</td>
                 <td className="px-4 py-3">{r.canchas[0]?.count ?? 0}</td>
@@ -129,7 +201,7 @@ function Catastro({ recintos }: { recintos: RecintoResumen[] }) {
 }
 
 /** Dueño: sus recintos, con acceso directo al calendario y a la configuración. */
-function MisRecintos({ recintos }: { recintos: RecintoResumen[] }) {
+function MisRecintos({ recintos, pendientes }: { recintos: RecintoResumen[]; pendientes: Map<number, PendientesRecinto> }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {recintos.map((r) => (
@@ -141,12 +213,15 @@ function MisRecintos({ recintos }: { recintos: RecintoResumen[] }) {
                 {[r.sector, `${r.canchas[0]?.count ?? 0} canchas`].filter(Boolean).join(' · ')}
               </p>
             </div>
-            <Estado estado={r.estado} />
+            <div className="flex flex-col items-end gap-2">
+              <Estado estado={r.estado} />
+              {pendientes.has(r.id) && <Contador total={pendientes.get(r.id)!.total} />}
+            </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             {r.estado === 'activo' && (
-              <Link to={`/recintos/${r.id}/calendario`} className={CLASE_BOTON}>
-                Calendario y solicitudes
+              <Link to={pendientes.has(r.id) ? enlaceSolicitudes(r.id) : `/recintos/${r.id}/calendario`} className={CLASE_BOTON}>
+                {pendientes.has(r.id) ? 'Responder solicitudes' : 'Calendario y solicitudes'}
               </Link>
             )}
             <Link to={`/recintos/${r.id}`} className={CLASE_ENLACE}>
@@ -163,6 +238,8 @@ export default function Inicio() {
   const { perfil } = useSesion()
   const esSuper = perfil?.rol === 'superadmin'
   const recintos = useRecintos(!esSuper, perfil?.id)
+  const pendientes = usePendientesPorRecinto()
+  useCalendarioEnVivo()
 
   if (perfil?.rol === 'jugador') {
     return (
@@ -177,6 +254,8 @@ export default function Inicio() {
   }
 
   const lista = recintos.data ?? []
+  const porRecinto = pendientes.data ?? new Map<number, PendientesRecinto>()
+  const nombres = new Map(lista.map((r) => [r.id, r.nombre]))
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -187,10 +266,11 @@ export default function Inicio() {
           </Link>
         )}
       </div>
+      <AvisoSolicitudes pendientes={[...porRecinto.values()]} nombres={nombres} />
       {recintos.isPending && <p className="text-slate-500">Cargando recintos…</p>}
       {recintos.isError && <Aviso tono="error">No pudimos cargar los recintos. Revisa tu conexión.</Aviso>}
       {recintos.isSuccess && lista.length === 0 && <Aviso>{esSuper ? 'El catastro está vacío.' : 'Todavía no tienes recintos asignados.'}</Aviso>}
-      {lista.length > 0 && (esSuper ? <Catastro recintos={lista} /> : <MisRecintos recintos={lista} />)}
+      {lista.length > 0 && (esSuper ? <Catastro recintos={lista} pendientes={porRecinto} /> : <MisRecintos recintos={lista} pendientes={porRecinto} />)}
     </div>
   )
 }

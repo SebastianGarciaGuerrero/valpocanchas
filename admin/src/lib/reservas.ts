@@ -103,6 +103,42 @@ export function usePendientes(recintoId: number) {
   })
 }
 
+export interface PendientesRecinto {
+  recintoId: number
+  total: number
+  /** La solicitud más próxima, para mostrar en el aviso. */
+  proxima: Reserva
+}
+
+/**
+ * Solicitudes por responder de todos los recintos que esta cuenta puede ver (RLS: el dueño ve
+ * las de sus recintos; la administración general, todas). Agrupadas por recinto.
+ * La clave empieza con 'calendario', así useCalendarioEnVivo la refresca en tiempo real.
+ */
+export function usePendientesPorRecinto() {
+  return useQuery({
+    queryKey: ['calendario', 'pendientes-por-recinto'],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reservas')
+        .select(`${CAMPOS_RESERVA}, cancha:canchas!inner(id, nombre, recinto_id)`)
+        .eq('estado', 'pendiente')
+        .gt('inicio', new Date().toISOString())
+        .order('inicio')
+      if (error) throw error
+      const porRecinto = new Map<number, PendientesRecinto>()
+      for (const r of data as unknown as Reserva[]) {
+        const id = r.cancha!.recinto_id
+        const actual = porRecinto.get(id)
+        if (actual) actual.total += 1
+        else porRecinto.set(id, { recintoId: id, total: 1, proxima: r })
+      }
+      return porRecinto
+    },
+  })
+}
+
 export function useHorasFijas(canchaId: number | undefined) {
   return useQuery({
     queryKey: ['calendario', 'fijas', canchaId],
