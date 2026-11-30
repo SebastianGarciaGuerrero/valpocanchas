@@ -179,6 +179,16 @@ npx eas-cli@latest env:set --name GOOGLE_MAPS_API_KEY --value <clave> --environm
 
 3. Comprueba que `movil/.env` apunta a producción (sección C1). EAS sube ese archivo con el proyecto.
 
+NOTA: Escribe la clave real (empieza con `AIza`), no el texto de ejemplo. Para cambiar una variable que ya existe, usa `npx eas-cli@latest env:update` (`env:set` no tiene `--force`). Para revisar el valor guardado: `npx eas-cli@latest env:list --environment preview --include-sensitive`.
+
+Problemas conocidos del APK (29 de noviembre):
+
+| Síntoma | Causa | Arreglo |
+|---|---|---|
+| La app se cierra al abrir (`WorkDatabase_Impl`) | R8 de Expo SDK 58 borra un constructor de WorkManager (react-native-maps) | Ya corregido en `app.config.js` (R8 apagado) |
+| Mapa negro o gris con el logo de Google | La clave en EAS es incorrecta | Revisa el valor con `env:list` y corrígelo con `env:update`; genera otro APK |
+| "Email signups are disabled" al crear cuenta | Se apagó "Enable Email provider" en vez de "Confirm email" | Enciende el proveedor Email y deja apagado "Confirm email" |
+
 ### APK de prueba (domingo 29)
 
 4. Ejecuta:
