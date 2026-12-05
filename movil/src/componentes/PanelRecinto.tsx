@@ -23,7 +23,14 @@ const FUENTE: Record<Recinto['fuente'], string> = {
 }
 
 const abrir = (url: string) => Linking.openURL(url).catch(() => {})
-const soloDigitos = (telefono: string) => telefono.replace(/\D/g, '')
+/**
+ * Número para wa.me, que exige el código de país. El dueño puede escribir "9 1234 5678" sin +56:
+ * los números chilenos tienen 9 dígitos, así que a esos se les agrega el 56.
+ */
+function numeroWhatsApp(telefono: string): string {
+  const digitos = telefono.replace(/\D/g, '')
+  return digitos.length === 9 ? `56${digitos}` : digitos
+}
 
 function Etiqueta({ texto }: { texto: string }) {
   const c = useTema()
@@ -214,7 +221,7 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
           {telefono && (
             <>
               <Accion icono="telefono" texto="Llamar" onPress={() => abrir(`tel:${telefono}`)} />
-              <Accion icono="mensaje" texto="WhatsApp" onPress={() => abrir(`https://wa.me/${soloDigitos(telefono)}`)} />
+              <Accion icono="mensaje" texto="WhatsApp" onPress={() => abrir(`https://wa.me/${numeroWhatsApp(telefono)}`)} />
             </>
           )}
         </View>

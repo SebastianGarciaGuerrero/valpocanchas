@@ -23,6 +23,9 @@ const ESTILO_ESTADO: Record<EstadoRecinto, string> = {
   oculto: 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
 }
 
+// Nombre de cada fuente del catastro (en la base se guarda un código).
+const NOMBRE_FUENTE: Record<string, string> = { ind: 'IND', osm: 'OpenStreetMap', municipal: 'Municipalidad', manual: 'Manual' }
+
 const CLASE_ENLACE = 'font-medium text-teal-700 hover:underline dark:text-teal-400'
 const CLASE_BOTON = 'inline-flex h-11 items-center rounded-lg bg-teal-700 px-4 font-medium text-white hover:bg-teal-800'
 
@@ -183,7 +186,7 @@ function Catastro({ recintos, pendientes }: { recintos: RecintoResumen[]; pendie
                 <td className="px-4 py-3">
                   <Estado estado={r.estado} />
                 </td>
-                <td className="px-4 py-3 uppercase text-slate-500 dark:text-slate-400">{r.fuente}</td>
+                <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{NOMBRE_FUENTE[r.fuente] ?? r.fuente}</td>
               </tr>
             ))}
             {visibles.length === 0 && (
@@ -196,6 +199,16 @@ function Catastro({ recintos, pendientes }: { recintos: RecintoResumen[]; pendie
           </tbody>
         </table>
       </div>
+      {/* Licencia ODbL: la atribución va donde aparecen datos de OpenStreetMap. */}
+      {recintos.some((r) => r.fuente === 'osm') && (
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Los recintos de fuente OpenStreetMap: ©{' '}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
+            OpenStreetMap contributors
+          </a>{' '}
+          (licencia ODbL).
+        </p>
+      )}
     </>
   )
 }

@@ -13,16 +13,16 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 - Disponibilidad en tiempo real.
 - APK Android instalable y panel web publicado en Vercel.
 
-**Fuera por ahora:** pagos, notificaciones push, encuesta automática después del partido (la encuesta se hace con Google Forms), modo sin conexión, iOS, ligas y torneos.
+**Fuera por ahora:** pagos, notificaciones push, encuesta automática después del partido (la encuesta se hace con Google Forms), modo sin conexión, iOS, ligas y torneos. Orden propuesto para después de la demo: `docs/ROADMAP.md`.
 
 ## Semana 1 (9 al 15 de noviembre): cimientos y datos
 
 - [x] Repo en GitHub, proyecto Supabase (quedó en us-west-2), cuenta Expo y clave de Google Maps para Android.
 - [x] Migraciones aplicadas en Supabase; las pruebas de la base corren en GitHub Actions.
 - [x] Catastro cargado: 6 recintos del IND (coordenadas leídas de sus enlaces de Google Maps) y 45 de OpenStreetMap, 62 canchas.
-- [ ] Planilla de complejos privados (nombre, dirección, teléfono, Instagram, canchas y precios). El importador ya existe: llenar `datos/fuentes/privados_*.csv` y correr `python datos/importar_planilla.py`.
+- [ ] Planilla de complejos privados (nombre, dirección, teléfono, Instagram, canchas y precios). El importador ya existe: llenar `datos/fuentes/privados_*.csv` y correr `python datos/importar_planilla.py`. Al 5 de diciembre los dos CSV solo tienen los encabezados.
 - [x] `movil/` (Expo SDK 58, Expo Router, TS) y `admin/` (Vite, React, TS, Tailwind) con registro, inicio de sesión y recuperar contraseña, probados contra Supabase.
-- [ ] Probar en tu celular con Expo Go y en el navegador; registrarte y quedar como administrador general.
+- [x] Probar en tu celular y en el navegador; registrarte y quedar como administrador general. Hecho el 29 de noviembre: superadmin asignado en producción y app probada con el APK.
 - **Entregable:** inicio de sesión en web y móvil, y recintos reales en la base.
 
 ## Semana 2 (16 al 22 de noviembre): mapa y ficha en el móvil
@@ -30,8 +30,8 @@ Tiempo disponible: unas 2 horas diarias, cerca de 56 horas en total. Las funcion
 - [x] Mapa centrado en Valparaíso sin esperar el GPS; pines distintos para recintos activos (relleno) y de catastro (hueco); agrupación de pines; botón "Mi ubicación"; modo oscuro; vista de lista alternativa.
 - [x] Ficha en un panel inferior: canchas (tipo, superficie, techada, iluminación, precio), administración, "Cómo llegar" y contacto (llamar o WhatsApp) cuando hay teléfono. Falta la foto.
 - [x] Filtros: reservables, tipo de cancha, superficie, techada e iluminación.
-- [ ] Probar el mapa en el celular con Expo Go y corregir lo que aparezca.
-- [ ] Primer APK instalado en el Xiaomi 11T (`eas build`, pasos en `movil/CLAUDE.md`).
+- [x] Probar el mapa en el celular y corregir lo que aparezca. Probado con el APK el 29 de noviembre (se corrigieron el cierre al abrir y el mapa negro).
+- [x] Primer APK instalado en el Xiaomi 11T (`eas build`, pasos en `movil/CLAUDE.md`). Hecho el 29 de noviembre.
 - **Entregable:** APK n.º 1 con el mapa real.
 
 ## Semana 3 (23 al 29 de noviembre): reservas de punta a punta
@@ -53,9 +53,14 @@ Cambio del 28 de noviembre: el proyecto de producción se crea **antes** de las 
 - [x] Preparado en el repo: `supabase/armar_base.py` (base completa), plantillas de correo en español, consultas de métricas y de superadmin, perfil de EAS que entrega el APK 1.0.0, tarea diaria que mantiene Supabase activo, clubes OODD sugeridos en horas fijas, importador de la planilla y los procedimientos `docs/PRODUCCION.md`, `docs/PRUEBAS.md` y `docs/DEMO.md`.
 - [x] Domingo 29: proyecto actual restaurado; `valpocanchas-prod` creado en São Paulo con la base completa (51 recintos, 62 canchas); `admin/.env` y `movil/.env` apuntan a producción.
 - [x] Domingo 29: APK de prueba funcionando en el Xiaomi 11T con producción (mapa, catastro y registro); superadmin asignado.
-- [ ] Pendiente: SMTP con Brevo; publicar en Vercel; APK de prueba apuntando a producción; activar el primer recinto real (`docs/PRODUCCION.md`).
+- [x] Lunes 30: un solo "Guardar cambios" en la configuración del recinto, aviso de solicitudes en el inicio del panel y cerrar la ficha arrastrando. Quedó en una rama sin fusionar; se trajo el 5 de diciembre.
+- [x] Sábado 5: revisión de UX/UI de la app y del panel, con 13 correcciones (`docs/REVISION_UX.md`) y roadmap para después de la demo (`docs/ROADMAP.md`).
+- [ ] Pendiente: SMTP con Brevo; publicar en Vercel; activar el primer recinto real (`docs/PRODUCCION.md`).
+
+Al 5 de diciembre el repo no tiene registro de las casillas siguientes: `docs/PRUEBAS.md` no tiene errores ni cifras del piloto y no hay APK 1.0.0. Marca cada una cuando la termines.
+
 - [ ] Lunes 30 a miércoles 2: prueba con el administrador real y 10 jugadores (encuesta en Google Forms); CP-001 y CP-002 con dos celulares; corrección de errores (`docs/PRUEBAS.md`).
-- [ ] Jueves 3: congelar funcionalidades; APK final 1.0.0 (`--profile production`).
+- [ ] Jueves 3: congelar funcionalidades; APK final 1.0.0 (`--profile production`). El APK tiene que salir de una rama con las correcciones del 5 de diciembre.
 - [ ] Viernes 4 y sábado 5: actualizar la presentación con capturas y cifras reales (`supabase/consultas/metricas_piloto.sql`); grabar un video de respaldo de la demo; ensayar (`docs/DEMO.md`).
 - [ ] Domingo 6: holgura y lista del día anterior.
 

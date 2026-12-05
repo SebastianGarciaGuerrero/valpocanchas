@@ -61,6 +61,15 @@ export function formatoPrecio(pesos: number): string {
   return '$' + String(Math.round(pesos)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
+/**
+ * Valor de un bloque según el precio por hora: 90 minutos a $25.000 la hora son $37.500.
+ * Es el mismo cálculo de los ingresos estimados del panel.
+ */
+export function valorBloque(precioHora: number, inicio: string, fin: string): number {
+  const minutos = (new Date(fin).getTime() - new Date(inicio).getTime()) / 60_000
+  return Math.round((precioHora * minutos) / 60)
+}
+
 /** Todo el catastro visible, con sus canchas activas. Una sola consulta sirve al mapa, la lista y la ficha. */
 export function useRecintos() {
   return useQuery({

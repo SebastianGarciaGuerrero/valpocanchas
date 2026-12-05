@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 
 export function Logo({ grande = false }: { grande?: boolean }) {
   return (
@@ -95,6 +95,47 @@ export function Boton({ cargando, variante = 'primario', children, disabled, cla
       {cargando && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
       {children}
     </button>
+  )
+}
+
+/**
+ * Acción que afecta a otra persona y no se deshace (rechazar, anular, terminar una hora fija).
+ * El primer clic pregunta; recién el segundo actúa. Un clic equivocado no rechaza a nadie.
+ */
+export function BotonConfirmar({
+  children,
+  pregunta,
+  confirmar,
+  onConfirmar,
+  cargando,
+  disabled,
+}: {
+  children: ReactNode
+  pregunta: string
+  confirmar: string
+  onConfirmar: () => void
+  cargando?: boolean
+  disabled?: boolean
+}) {
+  const [preguntando, setPreguntando] = useState(false)
+  if (!preguntando) {
+    return (
+      <Boton type="button" variante="peligro" disabled={disabled} onClick={() => setPreguntando(true)}>
+        {children}
+      </Boton>
+    )
+  }
+  return (
+    <span role="group" aria-label={pregunta} className="inline-flex flex-wrap items-center gap-2">
+      <span className="text-sm font-medium">{pregunta}</span>
+      <Boton type="button" variante="peligro" cargando={cargando} disabled={disabled} onClick={onConfirmar}>
+        {confirmar}
+      </Boton>
+      {/* El foco queda en "No": dos Enter seguidos no confirman por error. */}
+      <Boton type="button" variante="secundario" autoFocus disabled={cargando} onClick={() => setPreguntando(false)}>
+        No
+      </Boton>
+    </span>
   )
 }
 
