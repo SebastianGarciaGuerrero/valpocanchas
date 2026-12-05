@@ -20,7 +20,15 @@ export interface MiReserva {
     id: number
     nombre: string
     precio_hora: number | null
-    recinto: { id: number; nombre: string; direccion: string | null; horas_min_cancelacion: number; latitud: number | null; longitud: number | null }
+    recinto: {
+      id: number
+      nombre: string
+      direccion: string | null
+      telefono_contacto: string | null
+      horas_min_cancelacion: number
+      latitud: number | null
+      longitud: number | null
+    }
   }
 }
 
@@ -85,7 +93,7 @@ export function useMisReservas(idUsuario: string | undefined) {
       const { data, error } = await supabase
         .from('reservas')
         .select(
-          'id, inicio, fin, estado, tipo, cancha:canchas(id, nombre, precio_hora, recinto:recintos(id, nombre, direccion, horas_min_cancelacion, latitud, longitud))',
+          'id, inicio, fin, estado, tipo, cancha:canchas(id, nombre, precio_hora, recinto:recintos(id, nombre, direccion, telefono_contacto, horas_min_cancelacion, latitud, longitud))',
         )
         .eq('jugador_id', idUsuario!)
         .order('inicio', { ascending: false })

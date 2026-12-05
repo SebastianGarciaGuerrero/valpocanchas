@@ -61,6 +61,16 @@ export function diaBreve(fecha: string, hoy: string): string {
   return `${DIAS[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()}`
 }
 
+/** Duración entre dos instantes: '1 hora', '1 h 30 min', '2 horas'. */
+export function duracion(inicio: string, fin: string): string {
+  const minutos = Math.round((new Date(fin).getTime() - new Date(inicio).getTime()) / 60_000)
+  const horas = Math.floor(minutos / 60)
+  const resto = minutos % 60
+  if (horas === 0) return `${resto} min`
+  if (resto === 0) return horas === 1 ? '1 hora' : `${horas} horas`
+  return `${horas} h ${resto} min`
+}
+
 /** 'jueves 12 de noviembre, 19:00 a 20:00' a partir de los instantes de una reserva. */
 export function cuandoEs(inicio: string, fin: string): string {
   return `${diaLargo(fechaChile(inicio))}, ${horaChile(inicio)} a ${horaChile(fin)}`

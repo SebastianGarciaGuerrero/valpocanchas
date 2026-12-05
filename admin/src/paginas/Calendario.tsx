@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
-import { Aviso, Boton, Campo, Cargando, Seccion, Selector } from '../componentes/ui'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
+import { Aviso, Boton, BotonConfirmar, Campo, Cargando, Seccion, Selector } from '../componentes/ui'
 import { CLUBES } from '../datos/clubes'
 import { mensajeBase } from '../lib/errores'
 import { diaCorto, diaLargo, DIAS_SEMANA, diaSemana, fechaChile, formatoPrecio, horaChile, horaCorta, lunesDe, ORDEN_DIAS, sumarDias } from '../lib/fechas'
@@ -35,6 +35,9 @@ function clase(r: Reserva): keyof typeof ESTILO_CELDA {
 }
 
 const PALABRA = { libre: 'Libre', pendiente: 'Pendiente', reservada: 'Reservada', fija: 'Hora fija', bloqueada: 'Bloqueada' }
+
+// Columna de horas fija al desplazar la grilla hacia el lado (celular). Fondo igual al de la sección.
+const CLASE_HORA = 'sticky left-0 z-[1] bg-white dark:bg-slate-900'
 
 const rango = (inicio: string, fin: string) => `${horaChile(inicio)} a ${horaChile(fin)}`
 const seTraslapan = (r: Reserva, b: Bloque) => new Date(r.inicio) < new Date(b.fin) && new Date(r.fin) > new Date(b.inicio)
@@ -105,15 +108,32 @@ function DetalleBloque({ cancha, bloque, reserva, onCerrar }: { cancha: Cancha; 
             <Boton cargando={responder.isPending} onClick={() => responder.mutate({ id: reserva.id, estado: 'confirmada' }, opciones)}>
               Aprobar
             </Boton>
-            <Boton variante="peligro" disabled={ocupado} onClick={() => responder.mutate({ id: reserva.id, estado: 'rechazada' }, opciones)}>
+            <BotonConfirmar
+              pregunta={`¿Rechazar a ${titular(reserva)}?`}
+              confirmar="Sí, rechazar"
+              disabled={ocupado}
+              cargando={responder.isPending}
+              onConfirmar={() => responder.mutate({ id: reserva.id, estado: 'rechazada' }, opciones)}
+            >
               Rechazar
-            </Boton>
+            </BotonConfirmar>
           </>
         )}
-        {reserva?.estado === 'confirmada' && (
+        {reserva?.estado === 'confirmada' && reserva.tipo === 'bloqueo' && (
           <Boton variante="peligro" cargando={responder.isPending} onClick={() => responder.mutate({ id: reserva.id, estado: 'cancelada' }, opciones)}>
-            {reserva.tipo === 'bloqueo' ? 'Desbloquear' : reserva.tipo === 'fija' ? 'Liberar solo esta fecha' : 'Anular reserva'}
+            Desbloquear
           </Boton>
+        )}
+        {/* Anular afecta a un jugador o a un equipo: se confirma antes. */}
+        {reserva?.estado === 'confirmada' && reserva.tipo !== 'bloqueo' && (
+          <BotonConfirmar
+            pregunta={reserva.tipo === 'fija' ? '¿Liberar esta fecha?' : `¿Anular la reserva de ${titular(reserva)}?`}
+            confirmar={reserva.tipo === 'fija' ? 'Sí, liberar' : 'Sí, anular'}
+            cargando={responder.isPending}
+            onConfirmar={() => responder.mutate({ id: reserva.id, estado: 'cancelada' }, opciones)}
+          >
+            {reserva.tipo === 'fija' ? 'Liberar solo esta fecha' : 'Anular reserva'}
+          </BotonConfirmar>
         )}
         <Boton variante="secundario" onClick={onCerrar} disabled={ocupado}>
           Cerrar
@@ -136,6 +156,7 @@ function Pendientes({ recintoId }: { recintoId: number }) {
   }
 
   return (
+    <div id="solicitudes" className="scroll-mt-6">
     <Seccion titulo={`Solicitudes por responder (${lista.length})`} descripcion="Una solicitud ya ocupa su bloque: si la rechazas, la hora queda libre de nuevo.">
       {lista.length === 0 ? (
         <p className="text-sm text-slate-500 dark:text-slate-400">No hay solicitudes pendientes.</p>
@@ -152,15 +173,21 @@ function Pendientes({ recintoId }: { recintoId: number }) {
               <Boton disabled={responder.isPending} onClick={() => responderA(r.id, 'confirmada')}>
                 Aprobar
               </Boton>
-              <Boton variante="peligro" disabled={responder.isPending} onClick={() => responderA(r.id, 'rechazada')}>
+              <BotonConfirmar
+                pregunta={`¿Rechazar a ${titular(r)}?`}
+                confirmar="Sí, rechazar"
+                disabled={responder.isPending}
+                onConfirmar={() => responderA(r.id, 'rechazada')}
+              >
                 Rechazar
-              </Boton>
+              </BotonConfirmar>
             </li>
           ))}
         </ul>
       )}
       {error && <div className="mt-3"><Aviso tono="error">{error}</Aviso></div>}
     </Seccion>
+    </div>
   )
 }
 
@@ -173,7 +200,8 @@ function ResumenSemana({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
   const bloques = semana.data.flatMap((d) => d.bloques.map((b) => d.reservas.find((r) => seTraslapan(r, b))))
   const bloqueados = bloques.filter((r) => r?.tipo === 'bloqueo').length
   const ocupados = bloques.filter((r) => r && r.tipo !== 'bloqueo' && r.estado === 'confirmada').length
-  const pendientes = bloques.filter((r) => r?.estado === 'pendiente').length
+  // Solo las que todavía se pueden responder: así la cifra coincide con "Solicitudes por responder".
+  const pendientes = bloques.filter((r) => r?.estado === 'pendiente' && new Date(r.inicio).getTime() > semana.dataUpdatedAt).length
   const ofrecidos = bloques.length - bloqueados
   const ocupacion = ofrecidos > 0 ? Math.round((ocupados / ofrecidos) * 100) : 0
   const ingresos = cancha.precio_hora !== null ? (ocupados * cancha.precio_hora * cancha.duracion_bloque_min) / 60 : null
@@ -202,6 +230,18 @@ function ResumenSemana({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
 function Grilla({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
   const semana = useSemana(cancha.id, lunes)
   const [abierto, setAbierto] = useState<{ bloque: Bloque; reserva?: Reserva } | null>(null)
+  const contenedor = useRef<HTMLDivElement>(null)
+  const cargada = semana.isSuccess
+
+  // En el celular la semana no cabe: la grilla se desplaza sola hasta el día de hoy
+  // (la columna de horas queda fija a la izquierda).
+  useEffect(() => {
+    const caja = contenedor.current
+    const columnaHoy = caja?.querySelector<HTMLElement>('[data-hoy]')
+    if (!caja || !columnaHoy || caja.scrollWidth <= caja.clientWidth) return
+    const anchoHoras = caja.querySelector<HTMLElement>('th')?.offsetWidth ?? 64
+    caja.scrollLeft += columnaHoy.getBoundingClientRect().left - caja.getBoundingClientRect().left - anchoHoras - 4
+  }, [cargada])
 
   if (semana.isPending) return <p className="text-slate-500">Cargando la semana…</p>
   if (semana.isError) return <Aviso tono="error">No pudimos cargar el calendario. Revisa tu conexión.</Aviso>
@@ -217,13 +257,17 @@ function Grilla({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
 
   return (
     <>
-      <div className="overflow-x-auto">
+      <div ref={contenedor} className="overflow-x-auto">
         <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-1 text-sm">
           <thead>
             <tr>
-              <th className="w-16" />
+              <th className={`w-16 ${CLASE_HORA}`} />
               {dias.map((d) => (
-                <th key={d.fecha} className={`rounded-lg px-1 py-2 font-medium capitalize ${d.fecha === hoy ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+                <th
+                  key={d.fecha}
+                  data-hoy={d.fecha === hoy || undefined}
+                  className={`rounded-lg px-1 py-2 font-medium capitalize ${d.fecha === hoy ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'}`}
+                >
                   {diaCorto(d.fecha)}
                   {d.fecha === hoy && <span className="sr-only"> (hoy)</span>}
                 </th>
@@ -233,7 +277,7 @@ function Grilla({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
           <tbody>
             {horas.map((hora) => (
               <tr key={hora}>
-                <th className="pr-2 text-right font-medium tabular-nums text-slate-500">{hora}</th>
+                <th className={`pr-2 text-right font-medium tabular-nums text-slate-500 ${CLASE_HORA}`}>{hora}</th>
                 {dias.map((d) => {
                   const bloque = d.bloques.find((b) => horaChile(b.inicio) === hora)
                   if (!bloque) return <td key={d.fecha} className="rounded-lg bg-slate-100/60 text-center text-slate-400 dark:bg-slate-800/40">Cerrado</td>
@@ -241,13 +285,15 @@ function Grilla({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
                   const pasado = new Date(bloque.inicio).getTime() <= ahora
                   if (!reserva && pasado) return <td key={d.fecha} className="rounded-lg text-center text-slate-400">—</td>
                   const tipo = reserva ? clase(reserva) : 'libre'
+                  // Una solicitud cuya hora pasó sin respuesta ya no está "por responder".
+                  const palabra = tipo === 'pendiente' && pasado ? 'Sin respuesta' : PALABRA[tipo]
                   return (
                     <td key={d.fecha}>
                       <button
                         onClick={() => setAbierto({ bloque, reserva })}
                         className={`h-14 w-full rounded-lg border px-1.5 text-left leading-tight transition ${ESTILO_CELDA[tipo]} ${pasado ? 'opacity-60' : ''}`}
                       >
-                        <span className="block text-xs font-semibold">{PALABRA[tipo]}</span>
+                        <span className="block text-xs font-semibold">{palabra}</span>
                         {reserva && <span className="block truncate text-xs">{titular(reserva)}</span>}
                       </button>
                     </td>
@@ -315,9 +361,16 @@ function HorasFijas({ recinto, cancha }: { recinto: Recinto; cancha: Cancha }) {
                   {DIAS_SEMANA[f.dia_semana]} a las {horaCorta(f.hora_inicio)} · del {diaCorto(f.vigente_desde)} al {diaCorto(f.vigente_hasta)}
                 </div>
               </div>
-              <Boton variante="peligro" disabled={terminar.isPending} onClick={() => terminar.mutate(f.id, { onError: (err) => setError(mensajeBase(err)) })}>
+              {/* Terminar libera todas las fechas futuras del equipo: se confirma antes. */}
+              <BotonConfirmar
+                pregunta="¿Terminar? Se liberan todas sus fechas futuras."
+                confirmar="Sí, terminar"
+                disabled={terminar.isPending}
+                cargando={terminar.isPending}
+                onConfirmar={() => terminar.mutate(f.id, { onError: (err) => setError(mensajeBase(err)) })}
+              >
                 Terminar
-              </Boton>
+              </BotonConfirmar>
             </li>
           ))}
         </ul>
@@ -371,6 +424,12 @@ export default function Calendario() {
   const [canchaId, setCanchaId] = useState<number | null>(null)
   const [lunes, setLunes] = useState(() => lunesDe(fechaChile()))
   useCalendarioEnVivo()
+  // Desde el aviso del inicio se llega con #solicitudes: baja directo a esa sección.
+  const { hash } = useLocation()
+  const cargado = recinto.isSuccess
+  useEffect(() => {
+    if (cargado && hash === '#solicitudes') document.getElementById('solicitudes')?.scrollIntoView({ behavior: 'smooth' })
+  }, [cargado, hash])
 
   if (recinto.isPending) return <Cargando />
   if (recinto.isError) return <Aviso tono="error">No pudimos cargar el recinto. Revisa tu conexión.</Aviso>
@@ -379,7 +438,7 @@ export default function Calendario() {
   const r = recinto.data
   const canchas = r.canchas.filter((c) => c.activa)
   const cancha = canchas.find((c) => c.id === canchaId) ?? canchas[0]
-  const claseNav = 'inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'
+  const claseNav = 'inline-flex h-11 min-w-11 justify-center items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'
 
   return (
     <div className="space-y-6">
@@ -412,7 +471,7 @@ export default function Calendario() {
                     role="tab"
                     aria-selected={c.id === cancha.id}
                     onClick={() => setCanchaId(c.id)}
-                    className={`h-10 rounded-lg px-4 text-sm font-medium ${
+                    className={`h-11 rounded-lg px-4 text-sm font-medium ${
                       c.id === cancha.id ? 'bg-teal-700 text-white' : 'border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800'
                     }`}
                   >

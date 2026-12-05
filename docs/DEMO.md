@@ -13,7 +13,7 @@ Ajusta los minutos al tiempo que te da la comisión.
 | 4 a 6 | Arquitectura | Diagrama de `docs/PROCESOS.md`, sección 5. Idea central: la base decide; la app y el panel solo muestran. |
 | 6 a 14 | Demo en vivo | Guion de la sección 2. |
 | 14 a 17 | Pruebas y resultados | CP-001, CP-002, RNF-01, puntaje SUS, cifras del piloto (`docs/PRUEBAS.md`, sección 6). |
-| 17 a 19 | Cierre | Qué aprendiste, trabajo futuro, uso real del dueño. |
+| 17 a 19 | Cierre | Qué aprendiste, trabajo futuro (`docs/ROADMAP.md`, última sección), uso real del dueño. |
 
 Cifras para las diapositivas (completa las del piloto el viernes 4):
 
