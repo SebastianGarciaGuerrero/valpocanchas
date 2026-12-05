@@ -16,7 +16,7 @@ Parte del repo ValpoCanchas: las reglas del proyecto están en `../CLAUDE.md` y 
 - Para revisar el diseño sin teléfono: `npx expo export --platform web` y servir la carpeta `dist`. En web el mapa es un esquema de puntos (`MapaRecintos.web.tsx`); el resto de la pantalla es igual.
 - APK: `app.config.js` toma `GOOGLE_MAPS_API_KEY` del entorno. Pasos, desde `movil/`:
   1. `npx eas-cli@latest login` y `npx eas-cli@latest init` (una vez).
-  2. `npx eas-cli@latest env:set --name GOOGLE_MAPS_API_KEY --value <clave> --environment preview --visibility sensitive`
+  2. `npx eas-cli@latest env:set --name GOOGLE_MAPS_API_KEY --value <clave> --environment preview --visibility sensitive`, y lo mismo con `--environment production` para el APK final. Cada perfil de `eas.json` lee solo su entorno: sin la clave, el build falla en "Read app config".
   3. `npx eas-cli@latest build -p android --profile preview` (entrega un enlace para descargar el APK).
   4. En Google Cloud, restringir la clave a "Apps para Android" con el paquete `cl.valpocanchas.app` y la huella SHA-1 que muestra `npx eas-cli@latest credentials`.
 - Antes de dar algo por terminado: `npx tsc --noEmit`, `npx expo lint` y `npx expo export --platform android`.
