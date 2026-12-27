@@ -8,6 +8,9 @@ on:
     - cron: '17 13 * * *' # todos los días a las 13:17 UTC (10:17 en Chile en verano)
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   consultar:
     runs-on: ubuntu-latest
