@@ -33,6 +33,20 @@ SALIDA = RAIZ / "supabase" / "base_completa.sql"
 API = "https://api.supabase.com/v1/projects/{ref}/database/query"
 
 
+# La misma tabla que usa la CLI de Supabase, por si algún día se cambia a "supabase db push".
+HISTORIAL = """
+create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
+"""
+
+
+def registrar(ruta: Path) -> str:
+    """SQL que anota una migración como aplicada (ver supabase/migrar.py)."""
+    version, nombre = ruta.stem.split("_", 1)
+    return ("insert into supabase_migrations.schema_migrations (version, name) "
+            f"values ('{version}', '{nombre}') on conflict do nothing;\n")
+
+
 def armar() -> str:
     partes = [
         "-- ValpoCanchas: base completa (esquema + catastro). Generado por supabase/armar_base.py.",
@@ -43,6 +57,7 @@ def armar() -> str:
             continue
         partes.append(f"\n-- ===================================================== {ruta.relative_to(RAIZ).as_posix()}\n")
         partes.append(ruta.read_text(encoding="utf-8"))
+    partes.append(HISTORIAL + "".join(registrar(m) for m in MIGRACIONES))
     partes.append("\nselect 'Base lista: ' || (select count(*) from recintos) || ' recintos y '\n"
                   "  || (select count(*) from canchas) || ' canchas' as resultado;\n")
     return "\n".join(partes)

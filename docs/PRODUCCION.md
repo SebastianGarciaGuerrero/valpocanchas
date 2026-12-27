@@ -1,5 +1,7 @@
 # Producción: base, panel web y APK
 
+NOTA: Este documento arma producción desde cero. Para el trabajo de cada día (probar en vivo, pasar de pruebas a producción, generar un APK), usa `docs/ENTORNOS.md`.
+
 Procedimiento para dejar ValpoCanchas en producción antes de las pruebas del lunes 30 de noviembre.
 Redacción con reglas ASD-STE100 en español (ver `docs/PROCESOS.md`, sección 1).
 
@@ -135,9 +137,10 @@ NOTA: Con "Confirm email" apagado, una persona entra apenas se registra. Para el
 2. Copia la "Project URL" y la clave "Publishable key" (`sb_publishable_...`).
 3. Abre `admin/.env`. Cambia `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Abre `movil/.env`. Cambia `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-5. Haz commit y push.
+5. Cambia los mismos valores en el perfil `production` de `movil/eas.json`: de ahí los toman el APK y las actualizaciones.
+6. Haz commit y push.
 
-NOTA: Para trabajar en tu PC con el proyecto de desarrollo, crea `admin/.env.local` y `movil/.env.local` con los valores antiguos. Esos archivos no van al repo y tienen prioridad sobre `.env`.
+NOTA: En tu PC, `npm run dev` (panel) y `npm start` (app) usan la base de pruebas. No necesitas archivos `.env.local`.
 
 ### C2. Publicar el panel en Vercel
 
@@ -149,7 +152,7 @@ NOTA: Para trabajar en tu PC con el proyecto de desarrollo, crea `admin/.env.loc
 6. Espera el resultado. Copia la URL, por ejemplo `https://valpocanchas.vercel.app`.
 7. Abre la URL. Comprueba que aparece la pantalla de ingreso.
 
-NOTA: No hace falta poner variables en Vercel. Vite lee `admin/.env` al construir. `admin/vercel.json` envía todas las rutas a `index.html`.
+NOTA: No hace falta poner variables en Vercel. Vite lee `admin/.env` al construir el sitio real y `admin/.env.pruebas` en las vistas previas. `admin/vercel.json` envía todas las rutas a `index.html`.
 
 ### C3. URL del panel en Supabase
 
@@ -177,7 +180,7 @@ npx eas-cli@latest login
 npx eas-cli@latest env:set --name GOOGLE_MAPS_API_KEY --value <clave> --environment production --visibility sensitive
 ```
 
-3. Comprueba que `movil/.env` apunta a producción (sección C1). EAS sube ese archivo con el proyecto.
+3. Comprueba que el perfil `production` de `movil/eas.json` apunta a producción (sección C1).
 
 NOTA: Escribe la clave real (empieza con `AIza`), no el texto de ejemplo. Para cambiar una variable que ya existe, usa `npx eas-cli@latest env:update` (`env:set` no tiene `--force`). Para revisar el valor guardado: `npx eas-cli@latest env:list --environment production --include-sensitive` (o `--environment preview`). Cada perfil lee solo su entorno: la clave guardada para `preview` no sirve para `production`.
 
@@ -195,13 +198,13 @@ Problemas conocidos del APK (29 de noviembre):
 4. Ejecuta:
 
 ```bash
-npx eas-cli@latest build -p android --profile preview
+npx eas-cli@latest build -p android --profile pruebas
 ```
 
 5. Espera el enlace de descarga (10 a 30 minutos, según la cola de EAS).
 6. Abre el enlace en el Xiaomi 11T. Instala el APK.
 7. Si Android pide permiso para "fuentes desconocidas", acepta solo para esta instalación.
-8. Abre la app. Comprueba que el mapa muestra los recintos de producción.
+8. Abre la app "ValpoCanchas Pruebas". Comprueba que el mapa muestra recintos. Los datos son los de la base de pruebas.
 
 ### APK final 1.0.0 (jueves 3)
 
@@ -214,14 +217,14 @@ npx eas-cli@latest build -p android --profile production
 10. Instala el APK en el Xiaomi 11T y en un segundo celular.
 11. Guarda el APK y el enlace de descarga para la presentación.
 
-NOTA: El perfil `production` entrega un APK (no un AAB) y sube solo el número interno de versión. La versión visible es `1.0.0` (`movil/app.json`).
+NOTA: El perfil `production` entrega un APK (no un AAB) y sube solo el número interno de versión. La versión visible sale de `movil/app.json`.
 
 ### Restringir la clave de Google Maps
 
 1. Ejecuta `npx eas-cli@latest credentials`. Copia la huella SHA-1 de Android.
 2. En Google Cloud, abre "APIs y servicios" y después "Credenciales".
 3. Abre la clave de Maps. En "Restricciones de aplicaciones", elige "Apps para Android".
-4. Agrega el paquete `cl.valpocanchas.app` con la huella SHA-1.
+4. Agrega el paquete `cl.valpocanchas.app` con la huella SHA-1. Agrega también `cl.valpocanchas.app.pruebas` con la suya: cada app tiene su propia huella.
 5. Guarda.
 
 ## E. Crear la cuenta de administración general

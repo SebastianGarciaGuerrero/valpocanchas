@@ -15,24 +15,32 @@ ValpoCanchas: proyecto de título (IACC, Técnico Superior en Informática). Cat
 - `supabase/tests/`: pruebas de las reglas en la base. Corren en GitHub Actions (`.github/workflows/pruebas-bd.yml`).
 - `datos/`: scripts de importación (catastro IND, OpenStreetMap, planilla manual, organizaciones OODD) y los archivos fuente.
 - `supabase/consultas/`: SQL de solo lectura para el SQL Editor (métricas del piloto) y la asignación del superadmin. `supabase/plantillas/`: correos de Auth en español.
-- `docs/`: plan (`PLAN.md`), procesos y diagramas (`PROCESOS.md`), producción (`PRODUCCION.md`), pruebas reales (`PRUEBAS.md`), demo (`DEMO.md`), revisión de UX (`REVISION_UX.md`), revisión de seguridad (`REVISION_SEGURIDAD.md`) y roadmap después de la demo (`ROADMAP.md`). Los procedimientos se escriben con reglas ASD-STE100 en español (ver `PROCESOS.md`, sección 1).
+- `docs/`: entornos y paso a producción (`ENTORNOS.md`), plan (`PLAN.md`), procesos y diagramas (`PROCESOS.md`), producción (`PRODUCCION.md`), pruebas reales (`PRUEBAS.md`), demo (`DEMO.md`), revisión de UX (`REVISION_UX.md`), revisión de seguridad (`REVISION_SEGURIDAD.md`) y roadmap después de la demo (`ROADMAP.md`). Los procedimientos se escriben con reglas ASD-STE100 en español (ver `PROCESOS.md`, sección 1).
 
 ## Comandos
 
 ```bash
-cd admin && npm install && npm run dev                     # panel web en :5173 (lee admin/.env)
+cd admin && npm install && npm run dev                     # panel web en :5173 (base de pruebas)
 cd admin && npm run build && npm run lint                  # revisar el panel
-cd movil && npm install && npx expo start                  # app: escanear el QR con Expo Go (lee movil/.env)
+cd movil && npm install && npm start                       # app: escanear el QR con Expo Go (base de pruebas)
 cd movil && npx tsc --noEmit && npx expo lint              # revisar la app
 python datos/importar_catastro.py                          # regenera supabase/datos/catastro_ind.sql
 python datos/importar_osm.py [--descargar]                 # regenera supabase/datos/catastro_osm.sql
 python datos/importar_planilla.py                          # regenera supabase/datos/catastro_manual.sql
 python datos/importar_organizaciones.py                    # regenera admin/src/datos/clubes.ts
 python supabase/armar_base.py [--aplicar <ref>]            # SQL completo de una base nueva
+python supabase/migrar.py <pruebas|produccion> [--simular] # aplica las migraciones que faltan (lo normal: lo hace publicar.yml)
 ```
 
 Pruebas de la base: ver `.github/workflows/pruebas-bd.yml` (Postgres 16 + `supabase/tests/`).
 Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supabase/datos/catastro_ind.sql`, `catastro_osm.sql` y `catastro_manual.sql` (`supabase/armar_base.py` los junta). La tarea `mantener-activo.yml` consulta la base a diario para que Supabase no la pause.
+
+## Entornos (guía en `docs/ENTORNOS.md`)
+
+- `main` = pruebas; rama `produccion` = producción. Al unir a cada una, `.github/workflows/publicar.yml` revisa todo, aplica las migraciones que faltan y publica la actualización de la app. El panel lo publica Vercel.
+- Los PR van a `main` y se unen cuando todas las revisiones están verdes. A `produccion` solo se llega con un PR desde `main`, y lo une Seba.
+- Un PR nunca apunta a la base real: las vistas previas de Vercel, `npm run dev` y `npm start` usan la base de pruebas.
+- **Migraciones compatibles hacia atrás**: hay teléfonos con la versión anterior de la app. Primero se agrega lo nuevo; lo viejo se borra en otra publicación, cuando ya nadie lo usa. Una migración ya unida a `main` no se edita: se corrige con otra.
 
 ## Reglas (no negociables)
 

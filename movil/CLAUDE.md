@@ -2,7 +2,8 @@
 
 Parte del repo ValpoCanchas: las reglas del proyecto están en `../CLAUDE.md` y valen también aquí.
 
-- Variables en `movil/.env` (valores públicos, están en el repo): `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Para otro proyecto, `movil/.env.local`.
+- Entornos: las variables de cada uno viven en el `env` de su perfil en `eas.json`. `scripts/entorno.mjs <pruebas|produccion> <comando>` las carga; `npm start` usa pruebas. `movil/.env` es solo el respaldo si se ejecuta Expo a mano.
+- Actualizaciones sin APK con `expo-updates` (canales `pruebas` y `production`), publicadas por `.github/workflows/publicar.yml`. Solo llevan JavaScript: si cambia algo nativo (librería, plugin, permiso, ícono), sube `version` en `app.json` y hay que generar APK nuevos. La revisión `nativo` de los PR lo exige.
 - Cliente Supabase en `src/lib/supabase.ts`: la sesión se guarda con `expo-sqlite/localStorage` (recomendación de Expo SDK 58).
 - Rutas en `src/app/`: el inicio y `reservar/[recinto]` son públicos; `perfil` y `reservas` (Mis reservas) exigen sesión (`Stack.Protected` en `_layout.tsx`). `ingresar`, `registro` y `recuperar` NO llevan guardia: al terminar llaman a `volverTrasIngresar()` y regresan a la pantalla anterior. Con guardia, el router mandaba al mapa y se perdía la reserva en curso.
 - Reservas en `src/lib/reservas.ts`: `useDisponibilidad` (bloques que calcula la base), `useSolicitarReserva`, `useMisReservas`, `useCancelarReserva` y los hooks de tiempo real. Los errores se deciden por `hintDe(error)` (`src/lib/errores.ts`).
@@ -18,8 +19,8 @@ Parte del repo ValpoCanchas: las reglas del proyecto están en `../CLAUDE.md` y 
 - APK: `app.config.js` toma `GOOGLE_MAPS_API_KEY` del entorno. Pasos, desde `movil/`:
   1. `npx eas-cli@latest login` y `npx eas-cli@latest init` (una vez).
   2. `npx eas-cli@latest env:set --name GOOGLE_MAPS_API_KEY --value <clave> --environment preview --visibility sensitive`, y lo mismo con `--environment production` para el APK final. Cada perfil de `eas.json` lee solo su entorno: sin la clave, el build falla en "Read app config".
-  3. `npx eas-cli@latest build -p android --profile preview` (entrega un enlace para descargar el APK).
-  4. En Google Cloud, restringir la clave a "Apps para Android" con el paquete `cl.valpocanchas.app` y la huella SHA-1 que muestra `npx eas-cli@latest credentials`.
+  3. `npm run apk:pruebas` o `npm run apk:produccion` (entregan un enlace para descargar el APK).
+  4. En Google Cloud, restringir la clave a "Apps para Android" con los paquetes `cl.valpocanchas.app` y `cl.valpocanchas.app.pruebas`, cada uno con la huella SHA-1 que muestra `npx eas-cli@latest credentials`.
 - Antes de dar algo por terminado: `npx tsc --noEmit`, `npx expo lint` y `npx expo export --platform android`.
 
 ---
