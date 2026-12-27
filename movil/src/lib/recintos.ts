@@ -83,6 +83,8 @@ export function useRecintos() {
           'id, nombre, direccion, sector, latitud, longitud, estado, telefono_contacto, email_contacto, sitio_web, descripcion, imagen_url, fuente, tipo_administracion, institucion_administradora, estado_conservacion, horas_min_cancelacion, canchas(id, nombre, tipo, superficie, techada, iluminacion, precio_hora, activa)',
         )
         .not('latitud', 'is', null)
+        // Quien administra o reservó en un recinto oculto lo puede leer, pero no va en el mapa.
+        .neq('estado', 'oculto')
         .order('nombre')
       if (error) throw error
       return (data as Recinto[]).map((r) => ({ ...r, canchas: r.canchas.filter((c) => c.activa) }))
@@ -93,6 +95,9 @@ export function useRecintos() {
 // ---------------------------------------------------------------- filtros
 
 export interface Filtros {
+  /** Nombre, sector o dirección */
+  texto: string
+  soloFavoritas: boolean
   soloReservables: boolean
   tipos: TipoCancha[]
   superficies: Superficie[]
@@ -100,16 +105,25 @@ export interface Filtros {
   iluminada: boolean
 }
 
-export const SIN_FILTROS: Filtros = { soloReservables: false, tipos: [], superficies: [], techada: false, iluminada: false }
+export const SIN_FILTROS: Filtros = { texto: '', soloFavoritas: false, soloReservables: false, tipos: [], superficies: [], techada: false, iluminada: false }
 
 export function hayFiltros(f: Filtros): boolean {
-  return f.soloReservables || f.techada || f.iluminada || f.tipos.length > 0 || f.superficies.length > 0
+  return f.texto.trim() !== '' || f.soloFavoritas || f.soloReservables || f.techada || f.iluminada || f.tipos.length > 0 || f.superficies.length > 0
 }
 
+/** Sin mayúsculas ni tildes: "Barón" aparece al escribir "baron". */
+const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 /** Un recinto pasa si alguna de sus canchas cumple a la vez todos los filtros de cancha. */
-export function filtrar(recintos: Recinto[], f: Filtros): Recinto[] {
+export function filtrar(recintos: Recinto[], f: Filtros, favoritas: number[]): Recinto[] {
+  const palabras = normalizar(f.texto).split(/\s+/).filter(Boolean)
   const filtraCanchas = f.techada || f.iluminada || f.tipos.length > 0 || f.superficies.length > 0
   return recintos.filter((r) => {
+    if (f.soloFavoritas && !favoritas.includes(r.id)) return false
+    if (palabras.length > 0) {
+      const donde = normalizar([r.nombre, r.sector, r.direccion].filter(Boolean).join(' '))
+      if (!palabras.every((p) => donde.includes(p))) return false
+    }
     if (f.soloReservables && r.estado !== 'activo') return false
     if (!filtraCanchas) return true
     return r.canchas.some(

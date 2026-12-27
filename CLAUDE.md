@@ -15,7 +15,7 @@ ValpoCanchas: proyecto de título (IACC, Técnico Superior en Informática). Cat
 - `supabase/tests/`: pruebas de las reglas en la base. Corren en GitHub Actions (`.github/workflows/pruebas-bd.yml`).
 - `datos/`: scripts de importación (catastro IND, OpenStreetMap, planilla manual, organizaciones OODD) y los archivos fuente.
 - `supabase/consultas/`: SQL de solo lectura para el SQL Editor (métricas del piloto) y la asignación del superadmin. `supabase/plantillas/`: correos de Auth en español.
-- `docs/`: plan (`PLAN.md`), procesos y diagramas (`PROCESOS.md`), producción (`PRODUCCION.md`), pruebas reales (`PRUEBAS.md`), demo (`DEMO.md`), revisión de UX (`REVISION_UX.md`) y roadmap después de la demo (`ROADMAP.md`). Los procedimientos se escriben con reglas ASD-STE100 en español (ver `PROCESOS.md`, sección 1).
+- `docs/`: plan (`PLAN.md`), procesos y diagramas (`PROCESOS.md`), producción (`PRODUCCION.md`), pruebas reales (`PRUEBAS.md`), demo (`DEMO.md`), revisión de UX (`REVISION_UX.md`), revisión de seguridad (`REVISION_SEGURIDAD.md`) y roadmap después de la demo (`ROADMAP.md`). Los procedimientos se escriben con reglas ASD-STE100 en español (ver `PROCESOS.md`, sección 1).
 
 ## Comandos
 
@@ -57,6 +57,7 @@ Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supa
 - Móvil: Mobile First y modo oscuro según el sistema (RNF-02). El mapa abre centrado en Valparaíso sin esperar el GPS (RNF-01: carga en menos de 3 s en 4G).
 - Los estados nunca se distinguen solo por color: pines y calendario llevan además forma, ícono o texto (rojo/verde no basta).
 - Áreas táctiles de 44 px o más.
+- Movimiento: duraciones y curvas de transitions.dev, en `movil/src/lib/movimiento.ts` y `admin/src/index.css`. Siempre se apaga con "menos movimiento" del sistema.
 - Google Maps se usa **sin Map ID**: así la carga del mapa en Android no tiene costo. El modo oscuro va con `customMapStyle` (JSON local), nunca con estilos en la nube. Sin Street View.
 
 ## Fuentes de datos

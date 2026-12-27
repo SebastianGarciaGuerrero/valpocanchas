@@ -1,9 +1,11 @@
 import { Pressable, Text } from 'react-native'
 import type { Recinto } from '../lib/recintos'
+import type { Ubicacion } from '../lib/ubicacion'
 import { useTema } from '../tema'
 
 interface Props {
   recintos: Recinto[]
+  ubicacion: Ubicacion
   seleccionado: number | null
   onAbrir: (id: number) => void
   onTocarMapa: () => void

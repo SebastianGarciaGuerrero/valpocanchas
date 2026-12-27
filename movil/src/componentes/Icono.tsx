@@ -11,6 +11,10 @@ const NOMBRES = {
   listo: { ios: 'checkmark', android: 'check', web: 'check' },
   ruta: { ios: 'arrow.triangle.turn.up.right.diamond.fill', android: 'directions', web: 'directions' },
   telefono: { ios: 'phone.fill', android: 'call', web: 'call' },
+  compartir: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
+  buscar: { ios: 'magnifyingglass', android: 'search', web: 'search' },
+  favorita: { ios: 'heart.fill', android: 'heart_check', web: 'heart_check' },
+  noFavorita: { ios: 'heart', android: 'favorite', web: 'favorite' },
   mensaje: { ios: 'message.fill', android: 'chat', web: 'chat' },
 } as const
 
