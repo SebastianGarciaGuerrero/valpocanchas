@@ -1,8 +1,11 @@
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
-import { Animated, BackHandler, Linking, PanResponder, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { Animated, BackHandler, PanResponder, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { abrir, urlComoLlegar } from '../lib/contacto'
+import { alternarFavorita, useFavoritas } from '../lib/favoritas'
+import { DURACION, SUAVE, useMenosMovimiento } from '../lib/movimiento'
 import {
   formatoPrecio,
   NOMBRE_CONSERVACION,
@@ -22,7 +25,6 @@ const FUENTE: Record<Recinto['fuente'], string> = {
   manual: 'Información ingresada por el equipo de ValpoCanchas.',
 }
 
-const abrir = (url: string) => Linking.openURL(url).catch(() => {})
 /**
  * Número para wa.me, que exige el código de país. El dueño puede escribir "9 1234 5678" sin +56:
  * los números chilenos tienen 9 dígitos, así que a esos se les agrega el 56.
@@ -95,6 +97,8 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
   const c = useTema()
   const { height } = useWindowDimensions()
   const margen = useSafeAreaInsets()
+  const menos = useMenosMovimiento()
+  const favorita = useFavoritas().includes(r.id)
   const [entrada] = useState(() => new Animated.Value(0))
   // Desplazamiento hacia abajo mientras la persona arrastra el tirador (0 = en su lugar).
   const [arrastre] = useState(() => new Animated.Value(0))
@@ -102,8 +106,8 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
   useEffect(() => {
     entrada.setValue(0)
     arrastre.setValue(0)
-    Animated.timing(entrada, { toValue: 1, duration: 180, useNativeDriver: true }).start()
-  }, [entrada, arrastre, r.id])
+    Animated.timing(entrada, { toValue: 1, duration: menos ? 0 : DURACION.hoja, easing: SUAVE, useNativeDriver: true }).start()
+  }, [entrada, arrastre, menos, r.id])
 
   // Arrastrar el tirador (o el encabezado) hacia abajo cierra la ficha, igual que la X.
   // Un arrastre corto vuelve el panel a su lugar. Tocar la X sigue funcionando: el gesto solo
@@ -135,7 +139,6 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
 
   const activo = r.estado === 'activo'
   const telefono = r.telefono_contacto
-  const comoLlegar = `https://www.google.com/maps/dir/?api=1&destination=${r.latitud},${r.longitud}`
   const hayAdministracion = r.institucion_administradora || r.tipo_administracion || r.estado_conservacion
 
   return (
@@ -170,6 +173,16 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
             </Text>
           )}
         </View>
+        {/* El ícono cambia de forma, no solo de color. */}
+        <Pressable
+          accessibilityRole="togglebutton"
+          accessibilityLabel="Favorita"
+          accessibilityState={{ checked: favorita }}
+          onPress={() => alternarFavorita(r.id)}
+          style={({ pressed }) => [estilos.cerrar, { backgroundColor: favorita ? c.exitoFondo : c.fondo }, pressed && { opacity: 0.6 }]}
+        >
+          <Icono nombre={favorita ? 'favorita' : 'noFavorita'} color={favorita ? c.primario : c.texto} tam={22} />
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Cerrar ficha"
@@ -217,7 +230,7 @@ export default function PanelRecinto({ recinto: r, onCerrar }: { recinto: Recint
 
         {/* Acciones compactas (ícono arriba, texto abajo): caben tres en una fila sin cortar el texto. */}
         <View style={estilos.acciones}>
-          <Accion icono="ruta" texto="Cómo llegar" onPress={() => abrir(comoLlegar)} />
+          <Accion icono="ruta" texto="Cómo llegar" onPress={() => abrir(urlComoLlegar(r))} />
           {telefono && (
             <>
               <Accion icono="telefono" texto="Llamar" onPress={() => abrir(`tel:${telefono}`)} />

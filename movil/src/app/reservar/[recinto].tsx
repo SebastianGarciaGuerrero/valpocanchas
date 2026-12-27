@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Icono } from '../../componentes/Icono'
+import { Aparecer, Cargando, Silueta, VistoBueno } from '../../componentes/Movimiento'
 import { Aviso, Boton } from '../../componentes/ui'
 import { hintDe, mensajeBase } from '../../lib/errores'
 import { diaBreve, diaLargo, duracion, fechaChile, horaChile, sumarDias } from '../../lib/fechas'
@@ -105,7 +105,7 @@ export default function Reservar() {
   if (enviada) {
     return (
       <View style={[estilos.centro, { backgroundColor: c.fondo, gap: 16 }]}>
-        <Icono nombre="listo" color={c.exito} tam={56} />
+        <VistoBueno />
         <Text style={{ color: c.texto, fontSize: 22, fontWeight: '700', textAlign: 'center' }}>Solicitud enviada</Text>
         <Text style={{ color: c.textoSuave, fontSize: 16, lineHeight: 22, textAlign: 'center' }}>
           {r.nombre} · {cancha.nombre}
@@ -174,7 +174,9 @@ export default function Reservar() {
         <View style={{ gap: 8 }}>
           <Text style={[estilos.paso, { color: c.texto }]}>Hora · {diaLargo(fecha)}</Text>
           {bloques.isPending ? (
-            <ActivityIndicator color={c.primario} style={{ marginVertical: 24 }} />
+            <Cargando que="los horarios" style={estilos.grilla}>
+              <Silueta alto={60} ancho="31%" cantidad={12} />
+            </Cargando>
           ) : bloques.isError ? (
             <View style={{ gap: 10 }}>
               <Aviso tono="error">No pudimos cargar los horarios. Revisa tu conexión.</Aviso>
@@ -191,47 +193,49 @@ export default function Reservar() {
                     : 'No quedan horas libres este día. Prueba con otro.'}
                 </Text>
               )}
-              <View style={estilos.grilla} accessibilityRole="radiogroup">
-                {bloques.data.map((b) => {
-                  const marcado = vigente?.inicio === b.inicio
-                  // Una hora de hoy que ya pasó no está "ocupada": se dice que ya pasó.
-                  const estado = b.libre ? 'Libre' : yaPaso(b) ? 'Ya pasó' : 'Ocupada'
-                  return (
-                    <Pressable
-                      key={b.inicio}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: marcado, disabled: !b.libre }}
-                      accessibilityLabel={`${horaChile(b.inicio)}, ${estado.toLowerCase()}`}
-                      disabled={!b.libre}
-                      onPress={() => {
-                        setElegido(b)
-                        setError(null)
-                      }}
-                      style={({ pressed }) => [
-                        estilos.bloque,
-                        {
-                          backgroundColor: marcado ? c.primario : b.libre ? c.superficie : c.fondo,
-                          borderColor: marcado ? c.primario : c.borde,
-                        },
-                        pressed && { opacity: 0.7 },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          color: marcado ? c.primarioTexto : b.libre ? c.texto : c.textoSuave,
-                          fontSize: 17,
-                          fontWeight: '700',
-                          textDecorationLine: b.libre || yaPaso(b) ? 'none' : 'line-through',
+              <Aparecer key={`${cancha.id}-${fecha}`}>
+                <View style={estilos.grilla} accessibilityRole="radiogroup">
+                  {bloques.data.map((b) => {
+                    const marcado = vigente?.inicio === b.inicio
+                    // Una hora de hoy que ya pasó no está "ocupada": se dice que ya pasó.
+                    const estado = b.libre ? 'Libre' : yaPaso(b) ? 'Ya pasó' : 'Ocupada'
+                    return (
+                      <Pressable
+                        key={b.inicio}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: marcado, disabled: !b.libre }}
+                        accessibilityLabel={`${horaChile(b.inicio)}, ${estado.toLowerCase()}`}
+                        disabled={!b.libre}
+                        onPress={() => {
+                          setElegido(b)
+                          setError(null)
                         }}
+                        style={({ pressed }) => [
+                          estilos.bloque,
+                          {
+                            backgroundColor: marcado ? c.primario : b.libre ? c.superficie : c.fondo,
+                            borderColor: marcado ? c.primario : c.borde,
+                          },
+                          pressed && { opacity: 0.7 },
+                        ]}
                       >
-                        {horaChile(b.inicio)}
-                      </Text>
-                      {/* El estado va escrito: no depende solo del color. */}
-                      <Text style={{ color: marcado ? c.primarioTexto : c.textoSuave, fontSize: 12 }}>{estado}</Text>
-                    </Pressable>
-                  )
-                })}
-              </View>
+                        <Text
+                          style={{
+                            color: marcado ? c.primarioTexto : b.libre ? c.texto : c.textoSuave,
+                            fontSize: 17,
+                            fontWeight: '700',
+                            textDecorationLine: b.libre || yaPaso(b) ? 'none' : 'line-through',
+                          }}
+                        >
+                          {horaChile(b.inicio)}
+                        </Text>
+                        {/* El estado va escrito: no depende solo del color. */}
+                        <Text style={{ color: marcado ? c.primarioTexto : c.textoSuave, fontSize: 12 }}>{estado}</Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              </Aparecer>
             </>
           )}
         </View>

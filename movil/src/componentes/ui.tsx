@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   ActivityIndicator,
+  Animated,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,6 +12,7 @@ import {
   View,
   type TextInputProps,
 } from 'react-native'
+import { DURACION, SUAVE, useMenosMovimiento } from '../lib/movimiento'
 import { TACTIL, useTema } from '../tema'
 import { Icono, type NombreIcono } from './Icono'
 
@@ -67,30 +69,40 @@ interface BotonProps {
 export function Boton({ texto, onPress, cargando, variante = 'primario', icono, deshabilitado }: BotonProps) {
   const c = useTema()
   const primario = variante === 'primario'
+  const menos = useMenosMovimiento()
+  // El botón se hunde apenas bajo el dedo y vuelve al soltarlo.
+  const [escala] = useState(() => new Animated.Value(1))
+  const mover = (toValue: number, duration: number) => {
+    if (!menos) Animated.timing(escala, { toValue, duration, easing: SUAVE, useNativeDriver: true }).start()
+  }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: cargando || deshabilitado, busy: cargando }}
-      disabled={cargando || deshabilitado}
-      onPress={onPress}
-      style={({ pressed }) => [
-        estilos.boton,
-        primario ? { backgroundColor: c.primario } : { borderWidth: 1, borderColor: c.borde, backgroundColor: c.superficie },
-        (pressed || cargando) && { opacity: 0.7 },
-        deshabilitado && { opacity: 0.45 },
-      ]}
-    >
-      {cargando ? (
-        <ActivityIndicator color={primario ? c.primarioTexto : c.texto} />
-      ) : (
-        <>
-          {icono && <Icono nombre={icono} color={primario ? c.primarioTexto : c.texto} tam={20} />}
-          <Text style={[estilos.botonTexto, { color: primario ? c.primarioTexto : c.texto }]} numberOfLines={1}>
-            {texto}
-          </Text>
-        </>
-      )}
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale: escala }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: cargando || deshabilitado, busy: cargando }}
+        disabled={cargando || deshabilitado}
+        onPress={onPress}
+        onPressIn={() => mover(0.97, DURACION.presionar)}
+        onPressOut={() => mover(1, DURACION.soltar)}
+        style={({ pressed }) => [
+          estilos.boton,
+          primario ? { backgroundColor: c.primario } : { borderWidth: 1, borderColor: c.borde, backgroundColor: c.superficie },
+          (pressed || cargando) && { opacity: 0.7 },
+          deshabilitado && { opacity: 0.45 },
+        ]}
+      >
+        {cargando ? (
+          <ActivityIndicator color={primario ? c.primarioTexto : c.texto} />
+        ) : (
+          <>
+            {icono && <Icono nombre={icono} color={primario ? c.primarioTexto : c.texto} tam={20} />}
+            <Text style={[estilos.botonTexto, { color: primario ? c.primarioTexto : c.texto }]} numberOfLines={1}>
+              {texto}
+            </Text>
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   )
 }
 

@@ -1,10 +1,11 @@
-import * as Location from 'expo-location'
 import { useMemo, useRef, useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native'
 import MapView, { Marker, PROVIDER_GOOGLE, type Region } from 'react-native-maps'
 import Supercluster from 'supercluster'
 import type { Recinto } from '../lib/recintos'
+import type { Ubicacion } from '../lib/ubicacion'
 import { TACTIL, useTema } from '../tema'
+import AvisoUbicacion from './AvisoUbicacion'
 import { ESTILO_MAPA_OSCURO } from './estiloMapaOscuro'
 import { Icono, Punto } from './Icono'
 
@@ -20,6 +21,7 @@ const zoomDe = (region: Region) => Math.max(0, Math.min(20, Math.round(Math.log2
 
 interface Props {
   recintos: Recinto[]
+  ubicacion: Ubicacion
   /** Recinto con la ficha abierta: su pin se dibuja más grande. */
   seleccionado: number | null
   onAbrir: (id: number) => void
@@ -27,13 +29,11 @@ interface Props {
   onTocarMapa: () => void
 }
 
-export default function MapaRecintos({ recintos, seleccionado, onAbrir, onTocarMapa }: Props) {
+export default function MapaRecintos({ recintos, ubicacion, seleccionado, onAbrir, onTocarMapa }: Props) {
   const c = useTema()
   const oscuro = useColorScheme() === 'dark'
   const mapa = useRef<MapView>(null)
   const [region, setRegion] = useState(VALPARAISO)
-  const [conUbicacion, setConUbicacion] = useState(false)
-  const [aviso, setAviso] = useState<string | null>(null)
 
   // Agrupa los pines cercanos según el zoom (RF-02: clustering).
   const indice = useMemo(() => {
@@ -77,24 +77,12 @@ export default function MapaRecintos({ recintos, seleccionado, onAbrir, onTocarM
   }
 
   async function irAMiUbicacion() {
-    setAviso(null)
-    const permiso = await Location.requestForegroundPermissionsAsync()
-    if (!permiso.granted) {
-      setAviso('Para centrarte en el mapa, permite el acceso a tu ubicación en los ajustes del teléfono.')
-      return
-    }
-    setConUbicacion(true)
-    try {
-      const pos =
-        (await Location.getLastKnownPositionAsync()) ??
-        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }))
-      mapa.current?.animateToRegion(
-        { latitude: pos.coords.latitude, longitude: pos.coords.longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 },
-        500,
-      )
-    } catch {
-      setAviso('No pudimos obtener tu ubicación. Revisa que el GPS esté encendido.')
-    }
+    const pos = await ubicacion.pedir()
+    if (!pos) return
+    mapa.current?.animateToRegion(
+      { latitude: pos.latitud, longitude: pos.longitud, latitudeDelta: 0.02, longitudeDelta: 0.02 },
+      500,
+    )
   }
 
   return (
@@ -107,7 +95,7 @@ export default function MapaRecintos({ recintos, seleccionado, onAbrir, onTocarM
         onRegionChangeComplete={setRegion}
         customMapStyle={oscuro ? ESTILO_MAPA_OSCURO : []}
         userInterfaceStyle={oscuro ? 'dark' : 'light'}
-        showsUserLocation={conUbicacion}
+        showsUserLocation={ubicacion.posicion !== null}
         showsMyLocationButton={false}
         toolbarEnabled={false}
         moveOnMarkerPress={false}
@@ -152,11 +140,7 @@ export default function MapaRecintos({ recintos, seleccionado, onAbrir, onTocarM
         })}
       </MapView>
 
-      {aviso && (
-        <View style={[estilos.aviso, { backgroundColor: c.superficie, borderColor: c.borde }]}>
-          <Text style={{ color: c.texto, fontSize: 14 }}>{aviso}</Text>
-        </View>
-      )}
+      <AvisoUbicacion ubicacion={ubicacion} style={estilos.aviso} />
 
       {/* Leyenda: los estados se distinguen por forma (relleno / hueco) y por texto, no solo por color. */}
       <View style={[estilos.leyenda, { backgroundColor: c.superficie, borderColor: c.borde }]}>
@@ -197,7 +181,7 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 8,
   },
   grupoTexto: { fontSize: 15, fontWeight: '700' },
-  aviso: { position: 'absolute', top: 12, left: 16, right: 16, borderWidth: 1, borderRadius: 10, padding: 12 },
+  aviso: { position: 'absolute', top: 12, left: 16, right: 16 },
   leyenda: { position: 'absolute', left: 12, bottom: 24, borderWidth: 1, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, gap: 4 },
   leyendaFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   botonUbicacion: {

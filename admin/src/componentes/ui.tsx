@@ -88,7 +88,7 @@ export function Boton({ cargando, variante = 'primario', children, disabled, cla
   }[variante]
   return (
     <button
-      className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 font-medium transition disabled:cursor-not-allowed ${estilos} ${className}`}
+      className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 font-medium transition active:scale-[0.97] disabled:scale-100 disabled:cursor-not-allowed ${estilos} ${className}`}
       disabled={disabled || cargando}
       {...props}
     >
@@ -126,7 +126,7 @@ export function BotonConfirmar({
     )
   }
   return (
-    <span role="group" aria-label={pregunta} className="inline-flex flex-wrap items-center gap-2">
+    <span role="group" aria-label={pregunta} className="inline-flex animate-aparecer flex-wrap items-center gap-2">
       <span className="text-sm font-medium">{pregunta}</span>
       <Boton type="button" variante="peligro" cargando={cargando} disabled={disabled} onClick={onConfirmar}>
         {confirmar}
@@ -147,7 +147,7 @@ const TONOS = {
 
 export function Aviso({ tono = 'info', children }: { tono?: keyof typeof TONOS; children: ReactNode }) {
   return (
-    <div role={tono === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-sm ${TONOS[tono]}`}>
+    <div role={tono === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-3 py-2 text-sm ${tono === 'error' ? 'animate-sacudir' : ''} ${TONOS[tono]}`}>
       {children}
     </div>
   )
@@ -169,6 +169,26 @@ export function MarcoAcceso({ titulo, children, pie }: { titulo: string; childre
         {pie && <div className="mt-5 text-center text-sm text-slate-600 dark:text-slate-400">{pie}</div>}
       </div>
     </main>
+  )
+}
+
+/** Silueta de lo que está por cargar: ocupa su lugar para que la página no salte. */
+export function Silueta({ que, className, cantidad = 1 }: { que: string; className: string; cantidad?: number }) {
+  return (
+    <div role="status" aria-label={`Cargando ${que}`} className="space-y-3">
+      {Array.from({ length: cantidad }, (_, i) => (
+        <div key={i} className={`animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800 ${className}`} />
+      ))}
+    </div>
+  )
+}
+
+/** Teléfono que se puede tocar para llamar desde el celular. */
+export function Telefono({ numero }: { numero: string }) {
+  return (
+    <a href={`tel:${numero.replace(/[^\d+]/g, '')}`} className="font-medium text-teal-700 hover:underline dark:text-teal-400">
+      {numero}
+    </a>
   )
 }
 

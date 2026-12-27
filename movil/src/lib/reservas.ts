@@ -28,7 +28,7 @@ export interface MiReserva {
       horas_min_cancelacion: number
       latitud: number | null
       longitud: number | null
-    }
+    } | null // null si el recinto se ocultó y la base no deja leerlo
   }
 }
 

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Aviso } from '../componentes/ui'
+import { Aviso, Silueta } from '../componentes/ui'
 import { diaCorto, fechaChile, horaChile } from '../lib/fechas'
 import { ETIQUETA_ESTADO, type EstadoRecinto } from '../lib/recintos'
 import { titular, useCalendarioEnVivo, usePendientesPorRecinto, type PendientesRecinto } from '../lib/reservas'
@@ -248,9 +248,9 @@ function MisRecintos({ recintos, pendientes }: { recintos: RecintoResumen[]; pen
 }
 
 export default function Inicio() {
-  const { perfil } = useSesion()
+  const { perfil, sesion } = useSesion()
   const esSuper = perfil?.rol === 'superadmin'
-  const recintos = useRecintos(!esSuper, perfil?.id)
+  const recintos = useRecintos(!esSuper, sesion?.user.id)
   const pendientes = usePendientesPorRecinto()
   useCalendarioEnVivo()
 
@@ -280,7 +280,7 @@ export default function Inicio() {
         )}
       </div>
       <AvisoSolicitudes pendientes={[...porRecinto.values()]} nombres={nombres} />
-      {recintos.isPending && <p className="text-slate-500">Cargando recintos…</p>}
+      {recintos.isPending && <Silueta que="los recintos" className="h-16" cantidad={6} />}
       {recintos.isError && <Aviso tono="error">No pudimos cargar los recintos. Revisa tu conexión.</Aviso>}
       {recintos.isSuccess && lista.length === 0 && <Aviso>{esSuper ? 'El catastro está vacío.' : 'Todavía no tienes recintos asignados.'}</Aviso>}
       {lista.length > 0 && (esSuper ? <Catastro recintos={lista} pendientes={porRecinto} /> : <MisRecintos recintos={lista} pendientes={porRecinto} />)}

@@ -1,15 +1,18 @@
 import { router, Stack } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import BarraFiltros from '../componentes/BarraFiltros'
 import { Icono } from '../componentes/Icono'
 import ListaRecintos from '../componentes/ListaRecintos'
 import MapaRecintos from '../componentes/MapaRecintos'
+import { Cargando, Silueta } from '../componentes/Movimiento'
 import PanelRecinto from '../componentes/PanelRecinto'
 import { Boton } from '../componentes/ui'
+import { useFavoritas } from '../lib/favoritas'
 import { filtrar, SIN_FILTROS, useRecintos, type Filtros } from '../lib/recintos'
 import { useSesion } from '../lib/sesion'
 import { supabaseConfigurado } from '../lib/supabase'
+import { useUbicacion } from '../lib/ubicacion'
 import { TACTIL, useTema } from '../tema'
 
 function EnlaceEncabezado({ texto, onPress }: { texto: string; onPress: () => void }) {
@@ -38,12 +41,20 @@ export default function Inicio() {
   const [filtros, setFiltros] = useState<Filtros>(SIN_FILTROS)
   const [vista, setVista] = useState<'mapa' | 'lista'>('mapa')
   const [seleccionado, setSeleccionado] = useState<number | null>(null)
+  const favoritas = useFavoritas()
+  const ubicacion = useUbicacion()
 
   let contenido
   if (!supabaseConfigurado) {
     contenido = <Text style={[estilos.mensaje, { color: c.error }]}>Falta configurar Supabase: revisa movil/.env y reinicia la app.</Text>
   } else if (recintos.isPending) {
-    contenido = <ActivityIndicator style={{ marginTop: 40 }} color={c.primario} size="large" />
+    contenido = (
+      <Cargando que="las canchas" style={{ flex: 1, padding: 12, gap: 12 }}>
+        <Silueta alto={TACTIL} />
+        <Silueta alto={40} />
+        <Silueta alto={96} cantidad={6} />
+      </Cargando>
+    )
   } else if (recintos.isError) {
     contenido = (
       <View style={{ padding: 24, gap: 16 }}>
@@ -52,12 +63,12 @@ export default function Inicio() {
       </View>
     )
   } else {
-    const visibles = filtrar(recintos.data, filtros)
+    const visibles = filtrar(recintos.data, filtros, favoritas)
     // Si un filtro esconde el recinto abierto, su ficha se cierra sola.
     const abierto = visibles.find((r) => r.id === seleccionado) ?? null
     contenido = (
       <>
-        <BarraFiltros recintos={recintos.data} filtros={filtros} onCambiar={setFiltros} />
+        <BarraFiltros recintos={recintos.data} filtros={filtros} hayFavoritas={favoritas.length > 0} onCambiar={setFiltros} />
 
         <View style={[estilos.franja, { borderBottomColor: c.borde }]}>
           <Text style={{ color: c.textoSuave, fontSize: 14 }} accessibilityLiveRegion="polite">
@@ -80,12 +91,13 @@ export default function Inicio() {
           {vista === 'mapa' ? (
             <MapaRecintos
               recintos={visibles}
+              ubicacion={ubicacion}
               seleccionado={abierto?.id ?? null}
               onAbrir={setSeleccionado}
               onTocarMapa={() => setSeleccionado(null)}
             />
           ) : (
-            <ListaRecintos recintos={visibles} onAbrir={setSeleccionado} />
+            <ListaRecintos recintos={visibles} favoritas={favoritas} ubicacion={ubicacion} onAbrir={setSeleccionado} />
           )}
           {abierto && <PanelRecinto recinto={abierto} onCerrar={() => setSeleccionado(null)} />}
         </View>

@@ -12,7 +12,7 @@ Objetivo: de 3 a 5 recintos reciben reservas reales durante el verano.
 | Aviso al jugador cuando el recinto confirma o rechaza (push con `expo-notifications`) | Hoy el jugador tiene que abrir "Mis reservas" para saberlo. | Medio |
 | Vencimiento de solicitudes sin respuesta | Hoy quedan "pendientes" para siempre (`REVISION_UX.md`, n.º 15). | Bajo |
 | Decidir la regla de cancelación de una solicitud pendiente | Hoy no se puede cancelar dentro de las 48 h, aunque el recinto aún no la confirma (n.º 16). | Bajo |
-| Búsqueda por nombre en el mapa y "Cómo llegar" en "Mis reservas" | Pendientes de la revisión (n.º 14 y 18). | Bajo |
+| Borrar la cuenta desde la app y desde una página web, y una política de privacidad | Google Play lo exige a toda app donde se crean cuentas. La Ley 21.719 de datos personales empieza a regir el 15 de octubre de 2027 (la postergó la Ley 21.855). | Medio |
 | Completar la planilla de complejos privados | `datos/fuentes/privados_*.csv` solo tienen los encabezados. Los privados son los que más pueden activar reservas. | Bajo (trabajo de terreno) |
 | Publicar en Google Play | Instalar un APK suelto asusta a los usuarios. La cuenta de desarrollador es un pago único de US$25. | Bajo |
 

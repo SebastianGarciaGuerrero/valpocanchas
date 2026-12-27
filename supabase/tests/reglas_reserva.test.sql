@@ -240,6 +240,34 @@ select pg_temp.afirma(:'r4_estado' = 'activo', 'y lo reactiva, porque ya tiene d
 select estado as r4_estado from cambiar_estado_recinto(:r4, 'oculto') \gset
 select pg_temp.afirma(:'r4_estado' = 'oculto', 'o lo oculta del catastro');
 
+-- ---------------------------------------------------------------- privacidad y recintos ocultos
+select set_config('request.jwt.claim.sub', :'dueno1', false) \g /dev/null
+select pg_temp.espera_error(
+  format('select crear_horario_fijo(%s, ''X'', %s::smallint, ''12:00'', %L, %L, %L)', :c2, :dow_manana, :'manana', :'manana', :'dueno2'),
+  'todavía no ha reservado', 'un dueño no vincula a una cuenta ajena para leer sus datos');
+select pg_temp.afirma((select count(*) from perfiles where id = :'dueno2') = 0,
+  'y sigue sin ver el perfil de esa cuenta');
+select pg_temp.afirma(
+  (select jugador_id from crear_horario_fijo(:c2, 'Jugador A', :dow_manana::smallint, '12:00', :'manana'::date, :'manana'::date, :'jugA')) = :'jugA',
+  'sí vincula una hora fija a un jugador que ya reservó en su recinto');
+
+select set_config('request.jwt.claim.sub', :'super', false) \g /dev/null
+select cambiar_estado_recinto(:r1, 'oculto') \g /dev/null
+select set_config('request.jwt.claim.sub', :'jugA', false) \g /dev/null
+select pg_temp.afirma((select count(*) from canchas c join recintos r on r.id = c.recinto_id where c.id = :c1) = 1,
+  'quien reservó en un recinto que se ocultó lo sigue viendo en Mis reservas');
+select set_config('request.jwt.claim.sub', :'dueno2', false) \g /dev/null
+select pg_temp.afirma(
+  (select count(*) from canchas where recinto_id = :r1) = 0
+  and (select count(*) from horarios_atencion where recinto_id = :r1) = 0,
+  'nadie más ve las canchas ni el horario de un recinto oculto');
+select set_config('request.jwt.claim.sub', :'super', false) \g /dev/null
+select cambiar_estado_recinto(:r1, 'activo') \g /dev/null
+
+select set_config('request.jwt.claim.sub', :'jugB', false) \g /dev/null
+select pg_temp.espera_error(format('update perfiles set nombre_completo = repeat(''x'', 121) where id = %L', :'jugB'),
+  'perfiles_nombre_largo', 'el nombre tiene un largo máximo');
+
 -- ---------------------------------------------------------------- visitante sin sesión
 reset role;
 select set_config('request.jwt.claim.sub', '', false) \g /dev/null
