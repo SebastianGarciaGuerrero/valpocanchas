@@ -49,3 +49,20 @@ Gravedad, con la misma escala de `docs/PRUEBAS.md`: **Alta** impide reservar o e
 - Escena de CP-002: si el segundo celular ve la hora ocupada antes de tocar "Solicitar reserva", ahora aparece el aviso del punto 5. Es otro resultado correcto: la base no permitió la doble reserva.
 - Escena del dueño: "Rechazar" pide confirmación (punto 7). Ensaya ese clic extra.
 - El APK que está en el Xiaomi no tiene estas correcciones de la app (puntos 1 a 6 y 13). Para mostrarlas, genera el APK 1.0.0 desde esta rama.
+
+## Revisión del 27 de diciembre de 2026 (movimiento, con transitions.dev)
+
+El escáner de [transitions.dev](https://github.com/Jakubantalik/transitions.dev) dio 100 de 100 en la app y en el panel, pero ese puntaje no dice mucho: mide si las animaciones que hay están mal hechas, y casi no había. La revisión se hizo a mano con su escala de duraciones y curvas.
+
+| Pantalla | Antes | Ahora |
+|---|---|---|
+| Panel: diálogo del calendario | Aparecía de golpe y el teclado seguía en la página de atrás | Abre en 250 ms, el foco entra y vuelve al cerrar (cierra el n.º 21) |
+| Panel: botones y errores | Sin respuesta al presionar | Se hunden al 97 %. Un error se sacude una vez |
+| Panel y app: carga | Texto "Cargando" o rueda, y la pantalla saltaba | Siluetas del mismo tamaño que el contenido |
+| App: ficha del recinto | 180 ms con curva genérica | 400 ms con frenado suave, como una hoja que sube |
+| App: solicitud enviada | Ícono fijo | Visto bueno con un rebote corto |
+| App: listas y horarios | Aparecían de golpe | Entran escalonados, 40 ms entre cada uno |
+
+Las animaciones se apagan si la persona pidió menos movimiento en su sistema. Los valores están en `movil/src/lib/movimiento.ts` y `admin/src/index.css`.
+
+También quedaron resueltos los n.º 14 (búsqueda), 17 (canceladas fuera de "Próximas"), 18 ("Cómo llegar"), 19 (cerrar el aviso de ubicación) y 20 (teléfono tocable). El n.º 15 se resolvió solo en pantalla: una solicitud vencida dice "El recinto no respondió". Además se corrigió un error que no estaba en la lista: en el celular, el calendario del panel medía 724 px de ancho en una pantalla de 390 px.

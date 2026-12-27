@@ -264,7 +264,7 @@ function FichaCancha({
       </div>
 
       {abierta && (
-        <div className="space-y-4 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+        <div className="animate-aparecer space-y-4 border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
           <div className="grid gap-4 md:grid-cols-3">
             <Campo id={id('nombre')} etiqueta="Nombre" value={cancha.nombre} placeholder="Cancha 1" onChange={(e) => onCambiar({ nombre: e.target.value })} />
             <Selector id={id('tipo')} etiqueta="Tipo" value={cancha.tipo} onChange={(e) => onCambiar({ tipo: e.target.value as TipoCancha })}>

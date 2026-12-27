@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { Aviso, Boton, BotonConfirmar, Campo, Cargando, Seccion, Selector } from '../componentes/ui'
+import { Aviso, Boton, BotonConfirmar, Campo, Cargando, Seccion, Selector, Silueta, Telefono } from '../componentes/ui'
 import { CLUBES } from '../datos/clubes'
 import { mensajeBase } from '../lib/errores'
 import { diaCorto, diaLargo, DIAS_SEMANA, diaSemana, fechaChile, formatoPrecio, horaChile, horaCorta, lunesDe, ORDEN_DIAS, sumarDias } from '../lib/fechas'
@@ -45,24 +45,34 @@ const seTraslapan = (r: Reserva, b: Bloque) => new Date(r.inicio) < new Date(b.f
 // ---------------------------------------------------------------- diálogo
 
 function Dialogo({ titulo, onCerrar, children }: { titulo: string; onCerrar: () => void; children: ReactNode }) {
+  // <dialog> nativo: el navegador mueve el foco adentro, no lo deja salir y cierra con Escape.
+  const dialogo = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar()
-    window.addEventListener('keydown', alTeclear)
-    return () => window.removeEventListener('keydown', alTeclear)
-  }, [onCerrar])
+    const elemento = dialogo.current!
+    const antes = document.activeElement
+    elemento.showModal()
+    return () => {
+      elemento.close()
+      if (antes instanceof HTMLElement) antes.focus()
+    }
+  }, [])
   return (
-    <div className="fixed inset-0 z-20 flex items-center justify-center bg-slate-950/50 p-4" onClick={onCerrar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={titulo}
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <dialog
+      ref={dialogo}
+      aria-label={titulo}
+      onCancel={(e) => {
+        e.preventDefault()
+        onCerrar()
+      }}
+      // El contenido cubre toda la caja: un clic en el propio <dialog> cayó en el fondo.
+      onClick={(e) => e.target === e.currentTarget && onCerrar()}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white text-slate-900 shadow-xl dark:bg-slate-900 dark:text-slate-100"
+    >
+      <div className="p-6">
         <h2 className="text-lg font-semibold">{titulo}</h2>
         <div className="mt-4 space-y-4">{children}</div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -85,7 +95,7 @@ function DetalleBloque({ cancha, bloque, reserva, onCerrar }: { cancha: Cancha; 
       {reserva && (
         <dl className="space-y-1 text-sm">
           <div className="text-base font-medium">{titular(reserva)}</div>
-          {reserva.tipo !== 'bloqueo' && reserva.jugador?.telefono && <div>Teléfono: {reserva.jugador.telefono}</div>}
+          {reserva.tipo !== 'bloqueo' && reserva.jugador?.telefono && <div>Teléfono: <Telefono numero={reserva.jugador.telefono} /></div>}
         </dl>
       )}
 
@@ -163,11 +173,12 @@ function Pendientes({ recintoId }: { recintoId: number }) {
       ) : (
         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {lista.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+            <li key={r.id} className="flex animate-aparecer flex-wrap items-center gap-x-4 gap-y-2 py-3">
               <div className="min-w-48 flex-1">
                 <div className="font-medium">{titular(r)}</div>
                 <div className="text-sm text-slate-500 dark:text-slate-400">
-                  {[r.cancha?.nombre, diaLargo(fechaChile(r.inicio)), rango(r.inicio, r.fin), r.jugador?.telefono].filter(Boolean).join(' · ')}
+                  {[r.cancha?.nombre, diaLargo(fechaChile(r.inicio)), rango(r.inicio, r.fin)].filter(Boolean).join(' · ')}
+                  {r.jugador?.telefono && <> · <Telefono numero={r.jugador.telefono} /></>}
                 </div>
               </div>
               <Boton disabled={responder.isPending} onClick={() => responderA(r.id, 'confirmada')}>
@@ -243,7 +254,7 @@ function Grilla({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
     caja.scrollLeft += columnaHoy.getBoundingClientRect().left - caja.getBoundingClientRect().left - anchoHoras - 4
   }, [cargada])
 
-  if (semana.isPending) return <p className="text-slate-500">Cargando la semana…</p>
+  if (semana.isPending) return <Silueta que="la semana" className="h-14" cantidad={8} />
   if (semana.isError) return <Aviso tono="error">No pudimos cargar el calendario. Revisa tu conexión.</Aviso>
 
   const dias = semana.data
@@ -266,7 +277,7 @@ function Grilla({ cancha, lunes }: { cancha: Cancha; lunes: string }) {
                 <th
                   key={d.fecha}
                   data-hoy={d.fecha === hoy || undefined}
-                  className={`rounded-lg px-1 py-2 font-medium capitalize ${d.fecha === hoy ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'}`}
+                  className={`relative rounded-lg px-1 py-2 font-medium capitalize ${d.fecha === hoy ? 'bg-teal-700 text-white' : 'text-slate-600 dark:text-slate-300'}`}
                 >
                   {diaCorto(d.fecha)}
                   {d.fecha === hoy && <span className="sr-only"> (hoy)</span>}
