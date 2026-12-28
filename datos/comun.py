@@ -81,10 +81,10 @@ values ({lit(r['nombre'])}, {lit(r.get('direccion'))}, {lit(r.get('sector'))}, {
   {lit(r.get('institucion_administradora'))}, {lit(r.get('superficie_m2'))}, {lit(r.get('estado_conservacion'))},
   {lit(r.get('descripcion'))})
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;""")
         for c in r["canchas"]:
             lineas.append(f"""insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)

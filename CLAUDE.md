@@ -28,13 +28,14 @@ cd movil && npx tsc --noEmit && npx expo lint              # revisar la app
 python datos/importar_catastro.py                          # regenera supabase/datos/catastro_ind.sql
 python datos/importar_osm.py [--descargar]                 # regenera supabase/datos/catastro_osm.sql
 python datos/importar_planilla.py                          # regenera supabase/datos/catastro_manual.sql
+python datos/importar_municipal.py                         # regenera supabase/datos/catastro_municipal.sql
 python datos/importar_organizaciones.py                    # regenera admin/src/datos/clubes.ts
 python supabase/armar_base.py [--aplicar <ref>]            # SQL completo de una base nueva
 python supabase/migrar.py <pruebas|produccion> [--simular] # aplica las migraciones que faltan (lo normal: lo hace publicar.yml)
 ```
 
 Pruebas de la base: ver `.github/workflows/pruebas-bd.yml` (Postgres 16 + `supabase/tests/`).
-Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supabase/datos/catastro_ind.sql`, `catastro_osm.sql` y `catastro_manual.sql` (`supabase/armar_base.py` los junta). La tarea `mantener-activo.yml` consulta la base a diario para que Supabase no la pause.
+Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supabase/datos/catastro_ind.sql`, `catastro_osm.sql`, `catastro_manual.sql` y `catastro_municipal.sql` (`supabase/armar_base.py` los junta). La tarea `mantener-activo.yml` consulta la base a diario para que Supabase no la pause.
 
 ## Entornos (guía en `docs/ENTORNOS.md`)
 
@@ -76,4 +77,5 @@ Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supa
 - Catastro IND (transparencia BA002T0007721): recintos fiscales. En la comuna son 5 recintos y 7 sectores. Cada sector, que trae su propio enlace de Google Maps, se importa como un recinto aparte.
 - Organizaciones deportivas de Valparaíso (transparencia OODD): 456 filas, 454 organizaciones sin dirección (163 declaran fútbol). El panel las sugiere al crear una hora fija (`admin/src/datos/clubes.ts`) y sirven como argumento de demanda.
 - OpenStreetMap (`leisure=pitch`): mostrar la atribución "© OpenStreetMap contributors" donde aparezcan esos datos (licencia ODbL).
+- Listado de la Municipalidad (diciembre de 2026, 48 recintos): `datos/fuentes/municipal_recintos.csv`. Cruza con los que ya estaban (columna `existente`) y no trae coordenadas: los que faltan salen en el panel con "Falta ubicación" y no aparecen en la app. `publicar.yml` lo carga solo cuando cambia (`migrar.py --datos`).
 - Planilla manual de complejos privados: `datos/fuentes/privados_recintos.csv` y `privados_canchas.csv` (formato en `datos/importar_planilla.py`).

@@ -13,6 +13,7 @@ interface RecintoResumen {
   id: number
   nombre: string
   sector: string | null
+  latitud: number | null
   estado: EstadoRecinto
   fuente: string
   canchas: { count: number }[]
@@ -27,6 +28,11 @@ const ESTILO_ESTADO: Record<EstadoRecinto, string> = {
 // Nombre de cada fuente del catastro (en la base se guarda un código).
 const NOMBRE_FUENTE: Record<string, string> = { ind: 'IND', osm: 'OpenStreetMap', municipal: 'Municipalidad', manual: 'Manual' }
 
+type Filtro = EstadoRecinto | 'todos' | 'sin_ubicacion'
+
+/** Sin coordenadas, la app no lo muestra: hay que pegarlas en la configuración del recinto. */
+const faltaUbicacion = (r: RecintoResumen) => r.latitud === null && r.estado !== 'oculto'
+
 const CLASE_ENLACE = 'font-medium text-teal-700 hover:underline dark:text-teal-400'
 const CLASE_BOTON = 'inline-flex h-11 items-center rounded-lg bg-teal-700 px-4 font-medium text-white hover:bg-teal-800'
 
@@ -35,7 +41,7 @@ function useRecintos(soloMios: boolean, idUsuario?: string) {
     queryKey: ['recintos', soloMios ? idUsuario : 'todos'],
     queryFn: () =>
       leerTodo<RecintoResumen>((desde, hasta) => {
-        let consulta = supabase.from('recintos').select('id, nombre, sector, estado, fuente, canchas(count)')
+        let consulta = supabase.from('recintos').select('id, nombre, sector, latitud, estado, fuente, canchas(count)')
         if (soloMios && idUsuario) consulta = consulta.eq('admin_id', idUsuario)
         return consulta.order('nombre').order('id').range(desde, hasta)
       }),
@@ -121,11 +127,11 @@ function AvisoSolicitudes({ pendientes, nombres }: { pendientes: PendientesRecin
 /** Administración general: todo el catastro, con búsqueda. */
 function Catastro({ recintos, pendientes }: { recintos: RecintoResumen[]; pendientes: Map<number, PendientesRecinto> }) {
   const [busqueda, setBusqueda] = useState('')
-  const [estado, setEstado] = useState<EstadoRecinto | 'todos'>('todos')
+  const [estado, setEstado] = useState<Filtro>('todos')
   const aguja = busqueda.trim().toLowerCase()
   const visibles = recintos.filter(
     (r) =>
-      (estado === 'todos' || r.estado === estado) &&
+      (estado === 'todos' || (estado === 'sin_ubicacion' ? faltaUbicacion(r) : r.estado === estado)) &&
       (!aguja || r.nombre.toLowerCase().includes(aguja) || (r.sector ?? '').toLowerCase().includes(aguja)),
   )
   const claseControl = 'h-11 rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-900'
@@ -146,13 +152,14 @@ function Catastro({ recintos, pendientes }: { recintos: RecintoResumen[]; pendie
           onChange={(e) => setBusqueda(e.target.value)}
           className={`min-w-56 flex-1 ${claseControl}`}
         />
-        <select aria-label="Filtrar por estado" value={estado} onChange={(e) => setEstado(e.target.value as EstadoRecinto | 'todos')} className={claseControl}>
+        <select aria-label="Filtrar por estado" value={estado} onChange={(e) => setEstado(e.target.value as Filtro)} className={claseControl}>
           <option value="todos">Todos los estados</option>
           {Object.entries(ETIQUETA_ESTADO).map(([valor, nombre]) => (
             <option key={valor} value={valor}>
               {nombre}
             </option>
           ))}
+          <option value="sin_ubicacion">Falta ubicación ({recintos.filter(faltaUbicacion).length})</option>
         </select>
       </div>
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
@@ -174,6 +181,11 @@ function Catastro({ recintos, pendientes }: { recintos: RecintoResumen[]; pendie
                     <Link to={`/recintos/${r.id}`} className={CLASE_ENLACE}>
                       {r.nombre}
                     </Link>
+                    {faltaUbicacion(r) && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">
+                        Falta ubicación
+                      </span>
+                    )}
                     {pendientes.has(r.id) && (
                       <Link to={enlaceSolicitudes(r.id)} aria-label={`Responder solicitudes de ${r.nombre}`}>
                         <Contador total={pendientes.get(r.id)!.total} />

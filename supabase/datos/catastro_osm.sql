@@ -12,10 +12,10 @@ values ('Auditorio Benito Parraguez', null, 'María Eislers', -33.043578, -71.58
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'tierra', false, false
@@ -30,10 +30,10 @@ values ('Auditorio Osmán Pérez Freire', null, 'Villa Adolfo Ibáñez', -33.055
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'tierra', false, false
@@ -48,10 +48,10 @@ values ('Cancha La Campana', null, 'Cerro Toro', -33.037946, -71.635273,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol 7', 'futbol_7', null, false, false
@@ -70,10 +70,10 @@ values ('Cancha La Laguna', null, 'Cerro Larraín', -33.044466, -71.598615,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'tierra', false, false
@@ -88,10 +88,10 @@ values ('Cancha de baby fútbol – Blanco Encalada', null, 'Blanco Encalada', -
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', 'cemento', false, true
@@ -106,10 +106,10 @@ values ('Cancha de baby fútbol – Cerro Florida', null, 'Cerro Florida', -33.0
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -124,10 +124,10 @@ values ('Cancha de baby fútbol – Cerro Lecheros', null, 'Cerro Lecheros', -33
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, true
@@ -142,10 +142,10 @@ values ('Cancha de baby fútbol – Cerro San Juan de Dios', null, 'Cerro San Ju
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -160,10 +160,10 @@ values ('Cancha de baby fútbol – Cincel', null, 'Cincel', -33.04753, -71.5804
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, true
@@ -178,10 +178,10 @@ values ('Cancha de baby fútbol – El Esfuerzo', null, 'El Esfuerzo', -33.05188
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -196,10 +196,10 @@ values ('Cancha de baby fútbol – La Planchada', null, 'La Planchada', -33.055
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -214,10 +214,10 @@ values ('Cancha de baby fútbol – Las Torres', null, 'Las Torres', -33.071872,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -232,10 +232,10 @@ values ('Cancha de baby fútbol – Lomas de Curauma', null, 'Lomas de Curauma',
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -250,10 +250,10 @@ values ('Cancha de baby fútbol – Otaegui', null, 'Otaegui', -33.10012, -71.66
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -268,10 +268,10 @@ values ('Cancha de baby fútbol – Poblacion Miramar', null, 'Poblacion Miramar
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol 1', 'baby_futbol', null, false, false
@@ -290,10 +290,10 @@ values ('Cancha de baby fútbol – Población Cuatro Luces', null, 'Población 
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', 'cemento', false, false
@@ -308,10 +308,10 @@ values ('Cancha de baby fútbol – Población Juan Pablo II', null, 'Población
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -326,10 +326,10 @@ values ('Cancha de baby fútbol – Población La Laguna', null, 'Población La 
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -344,10 +344,10 @@ values ('Cancha de baby fútbol – Quebrada Verde', null, 'Quebrada Verde', -33
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -362,10 +362,10 @@ values ('Cancha de baby fútbol – Quinto Sector', null, 'Quinto Sector', -33.0
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', 'tierra', false, true
@@ -380,10 +380,10 @@ values ('Cancha de baby fútbol – Villa Cardenal Samoré', null, 'Villa Carden
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol 1', 'baby_futbol', null, false, false
@@ -402,10 +402,10 @@ values ('Cancha de baby fútbol – Villa Fundadores', null, 'Villa Fundadores',
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -420,10 +420,10 @@ values ('Cancha de baby fútbol – Villa Mauricio Rugendas', null, 'Villa Mauri
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -438,10 +438,10 @@ values ('Cancha de baby fútbol – Villa Rapa Nui', null, 'Villa Rapa Nui', -33
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -456,10 +456,10 @@ values ('Cancha de baby fútbol – Villa Spencer', null, 'Villa Spencer', -33.0
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -474,10 +474,10 @@ values ('Cancha de fútbol', null, 'Llanos de Curauma', -33.126658, -71.573018,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', null, false, false
@@ -492,10 +492,10 @@ values ('Cancha de fútbol 7 – Alto del Puerto', null, 'Alto del Puerto', -33.
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol 7 1', 'futbol_7', null, false, false
@@ -514,10 +514,10 @@ values ('Cancha de fútbol 7 – Pinares de Curauma', null, 'Pinares de Curauma'
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol 7', 'futbol_7', null, false, false
@@ -532,10 +532,10 @@ values ('Cancha de fútbol 7 – Población Bueras', null, 'Población Bueras', 
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol 7', 'futbol_7', null, false, false
@@ -550,10 +550,10 @@ values ('Cancha de fútbol – Cerro La Cruz', null, 'Cerro La Cruz', -33.059941
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false
@@ -568,10 +568,10 @@ values ('Cancha de fútbol – Lomas de Curauma', null, 'Lomas de Curauma', -33.
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false
@@ -586,10 +586,10 @@ values ('Cancha de fútbol – Lomas de Curauma (2)', null, 'Lomas de Curauma', 
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false
@@ -604,10 +604,10 @@ values ('Cancha de fútbol – Villa Mauricio Rugendas', null, 'Villa Mauricio R
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'pasto_sintetico', false, true
@@ -622,10 +622,10 @@ values ('Cancha techada del Orompollo', null, 'Población Cuatro Luces', -33.031
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Multicancha', 'multicancha', null, true, false
@@ -640,10 +640,10 @@ values ('Canchas Santos Ossa', null, 'Bosque Inglés', -33.057517, -71.585073,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol 1', 'baby_futbol', null, false, false
@@ -666,10 +666,10 @@ values ('Centro Deportivo Bosque Chacarilla', null, 'Las Tablas', -33.161445, -7
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false
@@ -684,10 +684,10 @@ values ('Club de Campo Don Elías Figueroa', null, 'San Roque', -33.06365, -71.5
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol 1', 'baby_futbol', null, false, false
@@ -706,10 +706,10 @@ values ('Complejo Deportivo Santa Laura', null, 'Pinares de Curauma', -33.139276
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol 1', 'baby_futbol', null, false, false
@@ -736,10 +736,10 @@ values ('Guillermo Bravo', null, 'Cerro Chaparro', -33.045091, -71.637175,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false
@@ -754,10 +754,10 @@ values ('Habivalp', null, 'Cerro Artillería', -33.031388, -71.632359,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false
@@ -772,10 +772,10 @@ values ('La Cancha', null, 'Pacífico', -33.029485, -71.643094,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Multicancha', 'multicancha', null, false, false
@@ -790,10 +790,10 @@ values ('Multicancha Plaza La Conquista', null, 'Placeres Bajo', -33.040007, -71
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Multicancha', 'multicancha', null, false, false
@@ -808,10 +808,10 @@ values ('Nueva Plaza Las Torres', null, 'Las Torres', -33.073741, -71.593485,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de baby fútbol', 'baby_futbol', 'baldosa', false, false
@@ -826,10 +826,10 @@ values ('Parque Jack Davis', null, 'Barrio O''Higgins', -33.058423, -71.592608,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false
@@ -844,10 +844,10 @@ values ('Stadio Italiano', null, 'Cerro Esperanza', -33.032283, -71.583459,
   null, null, null,
   'Datos de OpenStreetMap (© OpenStreetMap contributors). Tipo de cancha estimado por su tamaño en el mapa.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', null, false, false

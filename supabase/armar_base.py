@@ -2,7 +2,7 @@
 
 Junta, en este orden:
   1. supabase/migrations/*.sql (por nombre, que empieza con la fecha)
-  2. supabase/datos/catastro_ind.sql, catastro_osm.sql y catastro_manual.sql
+  2. supabase/datos/catastro_ind.sql, catastro_osm.sql, catastro_manual.sql y catastro_municipal.sql
 
 Uso (desde la raíz del repo):
     python supabase/armar_base.py
@@ -28,7 +28,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 MIGRACIONES = sorted((RAIZ / "supabase" / "migrations").glob("*.sql"))
-DATOS = [RAIZ / "supabase" / "datos" / f for f in ("catastro_ind.sql", "catastro_osm.sql", "catastro_manual.sql")]
+DATOS = [RAIZ / "supabase" / "datos" / f for f in ("catastro_ind.sql", "catastro_osm.sql", "catastro_manual.sql", "catastro_municipal.sql")]
 SALIDA = RAIZ / "supabase" / "base_completa.sql"
 API = "https://api.supabase.com/v1/projects/{ref}/database/query"
 

@@ -75,3 +75,10 @@ jobs:
             --message "$(git log -1 --format=%s | cut -c1-120)" --non-interactive
           version=$(jq -r .expo.version app.json)
           echo "Publicado en **$ENTORNO**. Llega a los APK con versión $version." >> "$GITHUB_STEP_SUMMARY"
+
+      # Al final: un problema en los datos no debe frenar la publicación de la app.
+      - name: Cargar el catastro municipal si cambió
+        if: steps.secretos.outputs.listos
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 supabase/migrar.py "$ENTORNO" --datos
