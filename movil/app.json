@@ -3,7 +3,13 @@
     "name": "ValpoCanchas",
     "slug": "valpocanchas",
     "owner": "zvztn",
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/799629d7-90f8-4eab-afad-852d5a551da4"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "valpocanchas",

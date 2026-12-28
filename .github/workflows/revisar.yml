@@ -1,0 +1,83 @@
+name: Revisar app y panel
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  movil:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: movil/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npx expo lint
+      - name: Empaquetar la app y comprobar su base
+        run: |
+          revisar() {
+            node scripts/entorno.mjs "$1" npx expo export --platform android --no-bytecode --output-dir "/tmp/$1"
+            bases=$(grep -rohaE 'https://[a-z]+\.supabase\.co' "/tmp/$1/_expo" | sort -u)
+            echo "$1 -> $bases"
+            test "$bases" = "$2"
+          }
+          revisar pruebas https://abruajhipocjvmgjcbnq.supabase.co
+          revisar produccion https://ujfkyomfwigkorcihtbs.supabase.co
+
+  panel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+
+  # Una actualización lleva solo JavaScript. Si un PR cambia la parte nativa (una librería nueva, un
+  # permiso, el ícono) y la versión sigue igual, la actualización llegaría a un APK que no la soporta
+  # y la app se cerraría al abrir. Con otra versión, llega solo a los APK nuevos.
+  nativo:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: nuevo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comparar la parte nativa con la rama de destino
+        run: |
+          cp nuevo/movil/fingerprint.config.js base/movil/
+          for d in base nuevo; do
+            (cd "$d/movil" && npm ci --no-audit --no-fund >/dev/null && npx fingerprint fingerprint:generate --platform android > "$RUNNER_TEMP/$d.json")
+          done
+          huella() { jq -r .hash "$RUNNER_TEMP/$1.json"; }
+          version() { jq -r .expo.version "$1/movil/app.json"; }
+          echo "Huella: $(huella base) -> $(huella nuevo)"
+          echo "Versión: $(version base) -> $(version nuevo)"
+          if [ "$(huella base)" != "$(huella nuevo)" ] && [ "$(version base)" = "$(version nuevo)" ]; then
+            echo "::error::Este PR cambia la parte nativa de la app. Sube \"version\" en movil/app.json y, después de unirlo, genera APK nuevos (docs/ENTORNOS.md, sección 4)."
+            exit 1
+          fi

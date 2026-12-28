@@ -10,8 +10,21 @@ if (process.env.EAS_BUILD === 'true' && !process.env.GOOGLE_MAPS_API_KEY) {
   )
 }
 
+// La app de pruebas es otra app para Android (otro nombre y otro paquete): se instala al lado de la real
+// y usa la base de pruebas. El entorno llega del perfil de eas.json (ver scripts/entorno.mjs).
+const esPruebas = process.env.EXPO_PUBLIC_ENTORNO === 'pruebas'
+
 export default ({ config }) => ({
   ...config,
+  name: esPruebas ? 'ValpoCanchas Pruebas' : config.name,
+  scheme: esPruebas ? 'valpocanchas-pruebas' : config.scheme,
+  android: { ...config.android, package: esPruebas ? 'cl.valpocanchas.app.pruebas' : config.android.package },
+  updates: {
+    ...config.updates,
+    // Pruebas: espera hasta 10 s la última actualización, para verla apenas se abre la app.
+    // Producción: abre de inmediato (RNF-01) y la actualización queda lista para la próxima vez.
+    fallbackToCacheTimeout: esPruebas ? 10_000 : 0,
+  },
   plugins: [
     ...(config.plugins ?? []),
     [

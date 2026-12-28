@@ -1,7 +1,7 @@
 name: Mantener Supabase activo
 
 # Supabase gratis pausa un proyecto que pasa 7 días sin uso. Esta tarea hace una consulta
-# real a la base una vez al día, con los mismos valores públicos que usan el panel y la app.
+# real a la base una vez al día, con los mismos valores públicos que usa el panel (base de producción y base de pruebas).
 # Si falla, GitHub te avisa por correo: abre el proyecto en Supabase y restáuralo.
 on:
   schedule:
@@ -20,19 +20,14 @@ jobs:
       - name: Consultar el catastro
         run: |
           set -euo pipefail
-          # Lee la URL y la clave publishable del panel y de la app (si apuntan a proyectos
-          # distintos, consulta los dos).
-          for archivo in admin/.env movil/.env; do
-            url=$(grep -E '^(VITE|EXPO_PUBLIC)_SUPABASE_URL=' "$archivo" | cut -d= -f2-)
-            clave=$(grep -E '^(VITE|EXPO_PUBLIC)_SUPABASE_PUBLISHABLE_KEY=' "$archivo" | cut -d= -f2-)
-            echo "$url $clave"
-          done | sort -u | while read -r url clave; do
+          consultar() {
+            url=$(grep -E '^VITE_SUPABASE_URL=' "$1" | cut -d= -f2-)
+            clave=$(grep -E '^VITE_SUPABASE_PUBLISHABLE_KEY=' "$1" | cut -d= -f2-)
             codigo=$(curl -s -o respuesta.json -w '%{http_code}' --max-time 30 \
-              "$url/rest/v1/recintos?select=id&limit=1" -H "apikey: $clave")
+              "$url/rest/v1/recintos?select=id&limit=1" -H "apikey: $clave" || true)
             echo "$url -> HTTP $codigo"
-            if [ "$codigo" != "200" ]; then
-              cat respuesta.json || true
-              echo "::error::Supabase no respondió en $url. Revisa si el proyecto está pausado."
-              exit 1
-            fi
-          done
+            [ "$codigo" = "200" ] || { cat respuesta.json 2>/dev/null || true; return 1; }
+          }
+          # La base de pruebas solo avisa: si está pausada, no debe tapar un problema de producción.
+          consultar admin/.env.pruebas || echo "::warning::La base de pruebas no responde. Restáurala en Supabase."
+          consultar admin/.env || { echo "::error::La base de producción no responde. Revisa si el proyecto está pausado."; exit 1; }
