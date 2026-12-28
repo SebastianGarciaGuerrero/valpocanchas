@@ -11,10 +11,10 @@ values ('Estadio O''Higgins', 'Av. Washington 1472 y S / N°', null, -33.057757,
   'I. Municipalidad de Valparaiso', 22689, 'R',
   'Superficie según catastro IND: Multicancha madera, cancha futbol tierra, pista atletismo tierra.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Multicancha', 'multicancha', 'madera', true, false
@@ -33,10 +33,10 @@ values ('Cancha Luis Emilio Recabarren', 'Luis E. Recabarren s/n Quebrada Verde'
   'I. Municipalidad de Valparaiso', 6590, 'R',
   'Superficie según catastro IND: CANCHA DE TIERRA.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'tierra', false, false
@@ -51,10 +51,10 @@ values ('Pobl. Héroes del Mar', 'San Fco./Avda. Matta (calle Prado s/n, Poblaci
   'Junta de Vecinos 143-A, Buque Escuela Esmeralda', 14552, 'M',
   'Superficie según catastro IND: Cancha de Tierra.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'tierra', false, false
@@ -69,10 +69,10 @@ values ('Complejo Deportivo Alejo Barrios – Estadio Elias Figueroa', 'Qavda Ho
   'IND', 104000, 'B',
   'Superficie según catastro IND: Cancha de Futbol pasto natural y Pista Atletica sintética.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'pasto_natural', false, false
@@ -87,10 +87,10 @@ values ('Complejo Deportivo Alejo Barrios – Polideportivo', 'Qavda Hontaneda y
   'IND', 13584, 'B',
   'Superficie según catastro IND: Multicancha y piscina, salas multiuso.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Multicancha', 'multicancha', null, true, false
@@ -105,10 +105,10 @@ values ('Complejo Deportivo Alejo Barrios – Parque Alejo Barrios', 'Av. Del Pa
   'IND', null, 'R',
   'Superficie según catastro IND: CANCHA DE TIERRA.')
 on conflict (fuente, fuente_ref) do update set
-  direccion = excluded.direccion, sector = coalesce(recintos.sector, excluded.sector),
+  direccion = coalesce(excluded.direccion, recintos.direccion), sector = coalesce(recintos.sector, excluded.sector),
   latitud = excluded.latitud, longitud = excluded.longitud,
   tipo_administracion = excluded.tipo_administracion,
-  institucion_administradora = excluded.institucion_administradora,
+  institucion_administradora = coalesce(excluded.institucion_administradora, recintos.institucion_administradora),
   superficie_m2 = excluded.superficie_m2, estado_conservacion = excluded.estado_conservacion;
 insert into canchas (recinto_id, nombre, tipo, superficie, techada, iluminacion)
 select id, 'Cancha de fútbol', 'futbol_11', 'tierra', false, false

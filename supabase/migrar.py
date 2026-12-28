@@ -4,6 +4,7 @@ Uso (desde la raíz del repo):
     python supabase/migrar.py pruebas --simular      Muestra qué falta. No cambia nada.
     python supabase/migrar.py pruebas                Aplica lo que falta.
     python supabase/migrar.py produccion
+    python supabase/migrar.py pruebas --datos        Carga además el catastro municipal, si cambió.
 
 Pide la variable SUPABASE_ACCESS_TOKEN (supabase.com/dashboard/account/tokens). Lo normal es no usarlo a
 mano: lo ejecuta .github/workflows/publicar.yml. Con "local" usa psql y las variables PG* (para las pruebas).
@@ -14,11 +15,12 @@ transacción: si falla, no queda a medias y el script se detiene.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
 
-from armar_base import HISTORIAL, MIGRACIONES, consulta, registrar
+from armar_base import HISTORIAL, MIGRACIONES, RAIZ, consulta, registrar
 
 PROYECTOS = {"pruebas": "abruajhipocjvmgjcbnq", "produccion": "ujfkyomfwigkorcihtbs"}
 
@@ -34,6 +36,28 @@ HUELLAS = {
     "20261227000000": "exists (select 1 from pg_constraint where conname = 'perfiles_nombre_largo')",
 }
 
+# Datos que se publican solos. Cada archivo se carga cuando cambia su contenido (se guarda su huella).
+DATOS = [RAIZ / "supabase" / "datos" / "catastro_municipal.sql"]
+HISTORIAL_DATOS = """
+create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.datos_cargados (archivo text primary key, huella text not null);
+"""
+
+
+def cargar_datos(entorno: str, ejecutar, leer, simular: bool) -> None:
+    existe = leer("select to_json(to_regclass('supabase_migrations.datos_cargados') is not null) as dato")
+    cargados = leer("select coalesce(json_object_agg(archivo, huella), '{}') as dato from supabase_migrations.datos_cargados") if existe else {}
+    for ruta in DATOS:
+        sql = ruta.read_text(encoding="utf-8")
+        huella = hashlib.sha256(sql.encode()).hexdigest()
+        if cargados.get(ruta.name) == huella:
+            print(f"{entorno}: {ruta.name} ya está cargado.")
+            continue
+        print(f"{entorno}: {'falta cargar' if simular else 'cargando'} {ruta.name}", flush=True)
+        if not simular:
+            ejecutar(f"{sql}\n{HISTORIAL_DATOS}insert into supabase_migrations.datos_cargados values ('{ruta.name}', '{huella}') "
+                     "on conflict (archivo) do update set huella = excluded.huella;")
+
 
 def ejecutar_local(sql: str):
     r = subprocess.run(["psql", "-X", "-q", "-At", "-1", "-v", "ON_ERROR_STOP=1"], input=sql, capture_output=True, text=True)
@@ -46,6 +70,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("entorno", choices=[*PROYECTOS, "local"])
     parser.add_argument("--simular", action="store_true", help="muestra qué falta, sin aplicar")
+    parser.add_argument("--datos", action="store_true", help="carga también el catastro municipal")
     args = parser.parse_args()
 
     if args.entorno == "local":
@@ -76,6 +101,8 @@ def main() -> int:
         print(f"{args.entorno}: {'falta' if args.simular else 'aplicando'} {m.name}", flush=True)
         if not args.simular:
             ejecutar(m.read_text(encoding="utf-8") + "\n" + registrar(m))
+    if args.datos:
+        cargar_datos(args.entorno, ejecutar, leer, args.simular)
     return 0
 
 

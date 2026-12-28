@@ -72,7 +72,7 @@ jobs:
 
       - name: Cargar el catastro sobre el esquema
         run: |
-          for f in supabase/datos/catastro_ind.sql supabase/datos/catastro_osm.sql supabase/datos/catastro_manual.sql; do
+          for f in supabase/datos/catastro_ind.sql supabase/datos/catastro_osm.sql supabase/datos/catastro_manual.sql supabase/datos/catastro_municipal.sql; do
             psql -X -q -v ON_ERROR_STOP=1 -f "$f"
           done
           # Idempotente: una segunda carga no duplica nada.
@@ -81,3 +81,15 @@ jobs:
           DESPUES=$(psql -X -At -c "select count(*) from recintos")
           echo "Recintos: $ANTES antes y $DESPUES después de cargar dos veces"
           test "$ANTES" = "$DESPUES"
+          # El listado de la muni (48 recintos) completa 17 que ya estaban y agrega 31. No duplica.
+          test "$(psql -X -At -c "select count(*) from recintos where fuente = 'municipal'")" = 31
+          test "$(psql -X -At -c "select count(*) from recintos where descripcion like '%listado de la Municipalidad%'")" = 48
+          test "$(psql -X -At -c "select direccion from recintos where nombre = 'Estadio Placilla'")" = 'Avenida Segundo Sur 2'
+
+      - name: Carga automática del catastro municipal (migrar.py --datos)
+        run: |
+          for f in catastro_ind catastro_osm; do PGDATABASE=desde_cero psql -X -q -v ON_ERROR_STOP=1 -f "supabase/datos/$f.sql"; done
+          PGDATABASE=desde_cero python3 supabase/migrar.py local --datos
+          PGDATABASE=desde_cero python3 supabase/migrar.py local --datos | tee salida.txt
+          grep -q "ya está cargado" salida.txt
+          test "$(PGDATABASE=desde_cero psql -X -At -c "select count(*) from recintos where fuente = 'municipal'")" = 31

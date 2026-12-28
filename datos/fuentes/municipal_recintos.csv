@@ -1,0 +1,49 @@
+n;nombre;tipologia;administrador;direccion;sector;superficie;deportes;tipo;techada;existente;nombre_actual;coordenadas;nota
+1;Auditorio Guillermo Bravo;Auditorio;Municipalidad;Camino Cintura, Av. Alemania / Cap. Ignacio Carrera Pinto;Cerro Cordillera;Tierra;Fútbol, baby fútbol, básquetbol;futbol_11;;osm:way/196347396;Guillermo Bravo;;Mismo nombre
+2;Auditorio Osmán Pérez Freire;Auditorio;Municipalidad;Av. Alemania S/N;Cerro Florida;Pasto sintético;Fútbol, básquetbol, tenis;futbol_11;;osm:way/274036804;Auditorio Osmán Pérez Freire;;Mismo nombre
+3;Auditorio Manuel Guerrero (La Laguna);Auditorio;Municipalidad;Arratia N° 418 con Calle Santa Inés N° 28 y Calle Santa Rita N° 587;Cerro Larraín;Pasto sintético;Fútbol;futbol_11;;osm:way/172349676;Cancha La Laguna;;Mismo recinto: un directorio lo llama "Estadio Manuel Guerrero, Cancha La Laguna"
+4;Cancha Ercilla;Cancha;Liga Forjadores;General Belgrano con Chaigneaux;Cerro Barón;Pasto sintético;Futbolito;futbol_7;;;;-33.042316, -71.597927;OSM way/150152797. Wikimapia ubica la Cancha Ercilla en el mismo punto
+5;Cancha Merlet;Cancha;Cordillera Básquet;Calles Michelet, Sócrates y Mazzini S/N;Cerro Cordillera;Cemento;Básquetbol;multicancha;;;;-33.038803, -71.630949;OSM way/78603025 "Cancha Michelet" (básquetbol)
+6;Multicancha El Tordo;Multicancha;Sin definir;Av. Matta a la altura del N° 2073 junto a planta de ESVAL;Cerro Los Placeres;Pasto sintético;Futbolito;futbol_7;;;;;
+7;Complejo Deportivo Alejo Barrios – Parque Alejo Barrios;Estadio;IND;Subdelegación de Playa Ancha;Playa Ancha;Tierra;Fútbol;futbol_11;;ind:BA002T0007721-23-parque-alejo-barrios;Complejo Deportivo Alejo Barrios – Parque Alejo Barrios;;Mismo nombre
+8;Multicancha Cerro Perdices;Multicancha;Sin antecedentes;Plazuela Agustín Escobar, Camino Cintura;Cerro Perdices;Cemento;Baby fútbol, básquetbol;multicancha;;;;;
+9;Auditorio Tranque Seco;Auditorio;Municipalidad;Pob. Villa Primavera, Sector Quinta Los Aromos;Rodelillo;Cemento;Básquetbol, futbolito, baby fútbol, vóleibol, patinaje, bádminton;multicancha;;;;;
+10;Cancha 1er Sector;Multicancha;BNUP;José María Caro S/N Lt Equip Cancha;Playa Ancha;Cemento;Básquetbol, baby fútbol;multicancha;;;;;
+11;Auditorio Benito Parraguez;Auditorio;Municipalidad;Obispo Eduardo Gimpert;Cerro Los Placeres;Pasto sintético;Fútbol;futbol_11;;osm:way/173081196;Auditorio Benito Parraguez;;Mismo nombre. El listado dice "Tierra", pero la Municipalidad inauguró el pasto sintético el 21-04-2025
+12;Auditorio Julio Barrera / Pedro Aguirre Cerda;Auditorio;Municipalidad;El Vergel 674;Cerro La Cruz;Tierra;Fútbol, baby fútbol, básquetbol;futbol_11;;osm:way/273899026;Cancha de fútbol – Cerro La Cruz;;POR CONFIRMAR: es la única cancha de fútbol del cerro en el mapa
+13;Estadio O'Higgins;Estadio;Municipalidad;J Washington 1662;Cerro O'Higgins;Tierra;Fútbol, básquetbol, vóleibol, artes marciales, futsal, atletismo;futbol_11;;ind:BA002T0007721-19-estadio-o-higgins-2-partes;Estadio O'Higgins;;Mismo nombre
+14;Estadio Placilla;Estadio;Municipalidad;Avenida Segundo Sur 2;Placilla;Pasto sintético;Fútbol;futbol_11;;osm:way/490516533;Cancha de fútbol – Villa Mauricio Rugendas;;POR CONFIRMAR: es la única cancha de fútbol 11 de pasto sintético de Placilla en el mapa
+15;Complejo Deportivo Alejo Barrios – Estadio Elias Figueroa;Estadio;IND;G González de Hontaneda;Playa Ancha;Pasto natural;Fútbol, atletismo;futbol_11;;ind:BA002T0007721-23-estadio-elias-figueroa;Complejo Deportivo Alejo Barrios – Estadio Elias Figueroa;;Mismo nombre
+16;Club Deportivo Los Placeres;Multicancha;C.D. Los Placeres;San Guillermo 1002;Cerro Los Placeres;Cemento;Futbolito, tenis de mesa;multicancha;;;;;
+17;Multicancha La Básica;Multicancha;C.D. Miguel Lucero;Cordillera de los Andes S/N Rodelillo;Rodelillo;Cemento;Baby fútbol, básquetbol;multicancha;;;;;
+18;Club Deportivo Unión Valencia (Plaza Bilbao);Multicancha;C.D. Unión Valencia;Sold Barrera 385;Playa Ancha;Cemento;Baby fútbol, básquetbol;multicancha;;;;;
+19;Club Deportivo Orompello;Multicancha;C.D. Orompello;Barros Arana 275;Cerro Esperanza;Cemento;Baby fútbol, básquetbol;multicancha;;osm:way/1557358979;Cancha techada del Orompollo;;Mismo nombre (con error de tipeo en OSM)
+20;Club Deportivo Aguas Buenas;Cancha;C.D. Aguas Buenas;Primera Sur 215;Placilla;Pasto sintético;Futbolito;futbol_7;;;;;
+21;Club Deportivo Atlético Porvenir;Cancha;Sin definir;Avda. de la Costa S/N;Playa Ancha;Tierra;Futbolito;futbol_7;;;;;
+22;Cancha La Campana;Cancha;C.D. La Campana;Puntilla;Cerro Toro;Tierra;Futbolito;futbol_7;;osm:way/201658909;Cancha La Campana;;Mismo nombre
+23;Club Deportivo Árabe;Multicancha;Sin información;Colón 2732;Almendral;Cemento;Básquetbol;multicancha;;;;-33.050751, -71.607846;OSM node/11495930109, mismo nombre
+24;Club Deportivo Santa Teresa;Cancha;Club Santa Teresa;Pérez 560;Cerro Yungay;Pasto sintético;Futbolito;futbol_7;;;;-33.051271, -71.63523;OSM way/612408381, mismo nombre
+25;Club Deportivo Arturo Prat;Multicancha;C.D. Arturo Prat;A Potable 199;Cerro Alegre Alto;Cemento;Futbolito;multicancha;;;;;
+26;Club Deportivo Jiménez Unido;Cancha;Club Jiménez Unido;Pj Sin Nombre Lt 57;Cerro Jiménez;Pasto sintético;Futbolito;futbol_7;;;;;
+27;Club Deportivo Juventud Pajonal;Cancha;Club Juventud Pajonal;Quilicura 803;Cerro Pajonal;Pasto sintético;Futbolito;futbol_7;;;;-33.057413, -71.605067;OSM way/454572497, mismo nombre y dirección
+28;Club Deportivo Once Estrellas;Multicancha;C.D. Once Estrellas;El Vergel 339;El Vergel;Cemento;Futbolito;multicancha;;;;;
+29;Club Deportivo Ramaditas Basket;Multicancha;C.D. Ramaditas Basket;Pasaje 315 Ramaditas;Ramaditas;Cemento;Básquetbol;multicancha;;;;;
+30;Club Deportivo Las Zorras;Cancha;Club Las Zorras;Tricot 45;Cerro O'Higgins;Pasto sintético;Futbolito;futbol_7;;;;;
+31;Club Deportivo Placilla;Multicancha;C.D. Placilla;Av. Central S/N;Placilla;Cemento;Básquetbol, baby fútbol, vóleibol;multicancha;;;;;
+32;Plaza Esmeralda;Multicancha;BNUP;Galleguillos;Cerro Monjas;Cemento;Básquetbol, baby fútbol;multicancha;;;;;
+33;Club Deportivo El Esfuerzo;Cancha;Club El Esfuerzo;Calle Las Araucarias y Psje. 51 y 53, 4° Sector, Pob. Quebrada Verde;Playa Ancha;Pasto sintético;Futbolito;futbol_7;;;;;No es la cancha de El Esfuerzo que está en el mapa: esa queda en Los Placeres
+34;Multicancha Plaza La Conquista;Multicancha;BNUP;La Conquista / Placeres;Cerro Los Placeres;Cemento;Básquetbol;multicancha;;osm:way/605638545;Multicancha Plaza La Conquista;;Mismo nombre
+35;Equipamiento Deportivo La Isla;Cancha;C.D. La Isla;Población La Isla, C° San Roque;Cerro San Roque;Tierra;Fútbol;futbol_11;;;;;
+36;Pobl. Héroes del Mar;Cancha;IND;San Francisco Lt A 1;Cerro Los Placeres;Tierra;Fútbol;futbol_11;;ind:BA002T0007721-22-pobl-heroes-del-mar;Pobl. Héroes del Mar;;Mismo nombre
+37;Club Deportivo Progreso;Cancha;Club Progreso;Progreso Matta esq. Trujillo Mz N;Cerro Los Placeres;Pasto sintético;Fútbol;futbol_11;;;;;
+38;Cancha Plaza Miramar;Cancha;C.D. Caupolicán;Guillermo Plumer con Libertad S/N;Playa Ancha;Pasto sintético;Futbolito;futbol_7;;;;;
+39;Deportivo Playa Ancha (DPA);Multicancha;DPA;Avenida Playa Ancha 451;Playa Ancha;Sin información;Futbolito, básquetbol, natación, tenis;multicancha;;;;-33.02831, -71.638753;OSM way/552409913, mismo nombre y dirección
+40;Cancha Santa Marta;Cancha;Sin información;Santa Marta S/N St 1 Mz C;Playa Ancha;Tierra;Fútbol;futbol_11;;;;;
+41;Fortín Prat;Gimnasio;Asociación de Básquetbol Valparaíso;G. Rawson 346, 364, 372 y 382;Plan;Cemento;Básquetbol;multicancha;si;;;-33.046896, -71.607344;OSM way/332224112, mismo nombre
+42;Stadio Italiano;Multicancha;Club Estadio Italiano;Amunátegui 2193 Lt 2 y Lt 3;Cerro Esperanza;Sin información;Fútbol, futbolito, tenis, pádel, básquetbol, vóleibol;futbol_11;;osm:node/384844829;Stadio Italiano;;Mismo nombre. El listado dice "Cemento", que no puede valer para la cancha de fútbol
+43;Cancha La Tortuga;Multicancha;BNUP;Cordero;Playa Ancha;Cemento;Baby fútbol;multicancha;;;;;
+44;Cancha Andrés Bahamondes (Luis Emilio Recabarren);Cancha;Municipalidad;Luis Emilio Recabarren;Playa Ancha;Tierra;Fútbol;futbol_11;;ind:BA002T0007721-21-cancha-luis-club-emilio-recabarren;Cancha Luis Emilio Recabarren;;POR CONFIRMAR: misma calle, superficie y administrador que la del catastro IND
+45;Cancha Elías Figueroa (Población Porvenir);Cancha;Sin antecedentes;Población Porvenir S/N Playa Ancha;Playa Ancha;Tierra;Fútbol;futbol_11;;;;;No es el estadio Elías Figueroa
+46;Cancha El Hoyo de Montedónico;Cancha;Sin antecedentes;Población Montedonico;Playa Ancha;Tierra;Fútbol;futbol_11;;;;;
+47;Club de Campo Don Elías Figueroa;Cancha;Privado;José Santos Ossa Valparaíso;Santos Ossa;Pasto sintético;Futbolito, tenis;baby_futbol;;osm:way/242991020;Club de Campo Don Elías Figueroa;;Centro Elías Figueroa de la Caja 18 de Septiembre
+48;Complejo Deportivo Alejo Barrios – Polideportivo;Polideportivo;IND;González de Hontaneda;Playa Ancha;Sin información;Multicanchas, cancha de futsal, piscina temperada;multicancha;;ind:BA002T0007721-23-polideportivo;Complejo Deportivo Alejo Barrios – Polideportivo;;Polideportivo Renato Raggio
