@@ -13,6 +13,7 @@ ValpoCanchas: proyecto de título (IACC, Técnico Superior en Informática). Cat
 - `admin/`: panel web para dueños y administración general. Vite + React + TypeScript + Tailwind + TanStack Query. Se publica en Vercel. Páginas: catastro o mis recintos (`Inicio`), configuración del recinto (`RecintoConfig`: datos, canchas, horario y activación), `RecintoNuevo` y `Calendario` (solicitudes, grilla semanal, horas fijas). Las coordenadas se pegan como "latitud, longitud" (`lib/coordenadas.ts`).
 - `supabase/migrations/`: esquema SQL escrito a mano, una migración por cambio (`AAAAMMDDHHMMSS_descripcion.sql`).
 - `supabase/tests/`: pruebas de las reglas en la base. Corren en GitHub Actions (`.github/workflows/pruebas-bd.yml`).
+- `supabase/carga/`: medición de carga en una base local (`medir.sh muni|region`). Resultados, límites de los planes y costos en `docs/ESCALA.md`.
 - `datos/`: scripts de importación (catastro IND, OpenStreetMap, planilla manual, organizaciones OODD) y los archivos fuente.
 - `supabase/consultas/`: SQL de solo lectura para el SQL Editor (métricas del piloto) y la asignación del superadmin. `supabase/plantillas/`: correos de Auth en español.
 - `docs/`: entornos y paso a producción (`ENTORNOS.md`), plan (`PLAN.md`), procesos y diagramas (`PROCESOS.md`), producción (`PRODUCCION.md`), pruebas reales (`PRUEBAS.md`), demo (`DEMO.md`), revisión de UX (`REVISION_UX.md`), revisión de seguridad (`REVISION_SEGURIDAD.md`) y roadmap después de la demo (`ROADMAP.md`). Los procedimientos se escriben con reglas ASD-STE100 en español (ver `PROCESOS.md`, sección 1).
@@ -49,6 +50,8 @@ Orden para una base nueva: `supabase/migrations/*.sql` en orden y después `supa
 - **Errores**: cada RPC levanta un `hint` estable (`HORARIO_OCUPADO`, `NO_DISPONIBLE`, `FUERA_DE_PLAZO`, `LIMITE_RESERVAS`, `NO_ENCONTRADA`, `SIN_PERMISO`, `SIN_UBICACION`, `TRANSICION_INVALIDA`, `SIN_SESION`, `NO_VIGENTE`). El frontend decide por el `hint`, no por el texto.
 - **Sin DELETE**: un recinto se oculta (`estado = 'oculto'`), una cancha se desactiva (`activa = false`). Solo `horarios_atencion` admite borrar filas.
 - **Tabla nueva** → RLS activado, `revoke` + `grant` explícitos (Supabase da todo a `anon`/`authenticated` por defecto) y pruebas en `supabase/tests/reglas_reserva.test.sql`.
+- **Políticas RLS**: las funciones van como `(select f())` y las canchas de un dueño como `cancha_id in (select privado.mis_canchas())`. Una función por fila, como `administra_cancha(cancha_id)`, frena toda la base con muchas reservas.
+- **Listas que crecen** (recintos, solicitudes): se leen con `leerTodo` (`lib/paginas.ts`), porque Supabase corta en 1.000 filas sin avisar.
 - **Fechas** en `timestamptz`; los bloques se arman y se muestran en `America/Santiago`. Nunca usar `toISOString()` para mostrar fechas.
 - **Montos**: `precio_hora` es un entero en pesos chilenos (sin decimales). Se muestra como `$25.000`.
 - **Datos personales**: los datos de un jugador solo los ven él mismo y el dueño del recinto donde reservó. La disponibilidad pública (`disponibilidad()` y la tabla `ocupacion`) nunca dice quién reservó. Los datos de prueba van anonimizados.

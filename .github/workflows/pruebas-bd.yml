@@ -40,7 +40,15 @@ jobs:
 
       - name: Aplicador de migraciones (supabase/migrar.py)
         run: |
-          # Sobre la base recién armada, sin registro: reconoce lo que ya está y no repite nada.
+          # Como producción: las migraciones hasta el 27-12-2026 se pegaron a mano y no dejaron registro.
+          # Las reconoce, aplica solo las siguientes y después no repite nada.
+          createdb a_mano
+          export PGDATABASE=a_mano
+          psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/00_simula_supabase.sql
+          for f in supabase/migrations/*.sql; do
+            if [[ "$(basename "$f")" > "20261227000001" ]]; then break; fi
+            psql -X -q -v ON_ERROR_STOP=1 -f "$f"
+          done
           python3 supabase/migrar.py local
           python3 supabase/migrar.py local --simular | tee salida.txt
           grep -q "al día" salida.txt

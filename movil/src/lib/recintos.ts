@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { leerTodo } from './paginas'
 import { supabase, supabaseConfigurado } from './supabase'
 
 export type TipoCancha = 'futbol_11' | 'futbol_7' | 'baby_futbol' | 'futsal' | 'multicancha'
@@ -77,17 +78,20 @@ export function useRecintos() {
     enabled: supabaseConfigurado,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('recintos')
-        .select(
-          'id, nombre, direccion, sector, latitud, longitud, estado, telefono_contacto, email_contacto, sitio_web, descripcion, imagen_url, fuente, tipo_administracion, institucion_administradora, estado_conservacion, horas_min_cancelacion, canchas(id, nombre, tipo, superficie, techada, iluminacion, precio_hora, activa)',
-        )
-        .not('latitud', 'is', null)
-        // Quien administra o reservó en un recinto oculto lo puede leer, pero no va en el mapa.
-        .neq('estado', 'oculto')
-        .order('nombre')
-      if (error) throw error
-      return (data as Recinto[]).map((r) => ({ ...r, canchas: r.canchas.filter((c) => c.activa) }))
+      const recintos = await leerTodo<Recinto>((desde, hasta) =>
+        supabase
+          .from('recintos')
+          .select(
+            'id, nombre, direccion, sector, latitud, longitud, estado, telefono_contacto, email_contacto, sitio_web, descripcion, imagen_url, fuente, tipo_administracion, institucion_administradora, estado_conservacion, horas_min_cancelacion, canchas(id, nombre, tipo, superficie, techada, iluminacion, precio_hora, activa)',
+          )
+          .not('latitud', 'is', null)
+          // Quien administra o reservó en un recinto oculto lo puede leer, pero no va en el mapa.
+          .neq('estado', 'oculto')
+          .order('nombre')
+          .order('id')
+          .range(desde, hasta),
+      )
+      return recintos.map((r) => ({ ...r, canchas: r.canchas.filter((c) => c.activa) }))
     },
   })
 }

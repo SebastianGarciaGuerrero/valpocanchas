@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Aviso, Silueta } from '../componentes/ui'
 import { diaCorto, fechaChile, horaChile } from '../lib/fechas'
 import { ETIQUETA_ESTADO, type EstadoRecinto } from '../lib/recintos'
+import { leerTodo } from '../lib/paginas'
 import { titular, useCalendarioEnVivo, usePendientesPorRecinto, type PendientesRecinto } from '../lib/reservas'
 import { useSesion } from '../lib/sesion'
 import { supabase } from '../lib/supabase'
@@ -32,13 +33,12 @@ const CLASE_BOTON = 'inline-flex h-11 items-center rounded-lg bg-teal-700 px-4 f
 function useRecintos(soloMios: boolean, idUsuario?: string) {
   return useQuery({
     queryKey: ['recintos', soloMios ? idUsuario : 'todos'],
-    queryFn: async () => {
-      let consulta = supabase.from('recintos').select('id, nombre, sector, estado, fuente, canchas(count)').order('nombre')
-      if (soloMios && idUsuario) consulta = consulta.eq('admin_id', idUsuario)
-      const { data, error } = await consulta
-      if (error) throw error
-      return data as RecintoResumen[]
-    },
+    queryFn: () =>
+      leerTodo<RecintoResumen>((desde, hasta) => {
+        let consulta = supabase.from('recintos').select('id, nombre, sector, estado, fuente, canchas(count)')
+        if (soloMios && idUsuario) consulta = consulta.eq('admin_id', idUsuario)
+        return consulta.order('nombre').order('id').range(desde, hasta)
+      }),
   })
 }
 
