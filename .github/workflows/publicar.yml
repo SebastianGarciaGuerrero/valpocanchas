@@ -1,0 +1,77 @@
+name: Publicar
+
+# main       -> entorno de pruebas (app "ValpoCanchas Pruebas" y base de pruebas)
+# produccion -> producción (app real y base real)
+# El panel lo publica Vercel con las mismas ramas. Guía: docs/ENTORNOS.md
+on:
+  push:
+    branches: [main, produccion]
+
+permissions:
+  contents: read
+
+# Una publicación a la vez por entorno. No se corta a la mitad: puede estar aplicando migraciones.
+concurrency:
+  group: publicar-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  base:
+    uses: ./.github/workflows/pruebas-bd.yml
+  codigo:
+    uses: ./.github/workflows/revisar.yml
+
+  publicar:
+    needs: [base, codigo]
+    runs-on: ubuntu-latest
+    env:
+      ENTORNO: ${{ github.ref_name == 'produccion' && 'produccion' || 'pruebas' }}
+      CANAL: ${{ github.ref_name == 'produccion' && 'production' || 'pruebas' }}
+      AMBIENTE_EAS: ${{ github.ref_name == 'produccion' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar los secretos
+        id: secretos
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$EXPO_TOKEN" ]; then
+            echo "listos=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          aviso="Faltan los secretos SUPABASE_ACCESS_TOKEN y EXPO_TOKEN: no se publicó nada (docs/ENTORNOS.md, sección 2)."
+          if [ "$ENTORNO" = produccion ]; then echo "::error::$aviso"; exit 1; fi
+          echo "::warning::$aviso"
+
+      # La base va primero: la app nueva puede necesitar lo que agrega la migración.
+      - name: Aplicar las migraciones que faltan
+        if: steps.secretos.outputs.listos
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 supabase/migrar.py "$ENTORNO"
+
+      - uses: actions/setup-node@v4
+        if: steps.secretos.outputs.listos
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: movil/package-lock.json
+
+      - name: Instalar la app
+        if: steps.secretos.outputs.listos
+        working-directory: movil
+        run: npm ci --no-audit --no-fund
+
+      - name: Publicar la actualización de la app
+        if: steps.secretos.outputs.listos
+        working-directory: movil
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          node scripts/entorno.mjs "$ENTORNO" npx --yes eas-cli@28.5.0 update \
+            --channel "$CANAL" --environment "$AMBIENTE_EAS" --platform android \
+            --message "$(git log -1 --format=%s | cut -c1-120)" --non-interactive
+          version=$(jq -r .expo.version app.json)
+          echo "Publicado en **$ENTORNO**. Llega a los APK con versión $version." >> "$GITHUB_STEP_SUMMARY"

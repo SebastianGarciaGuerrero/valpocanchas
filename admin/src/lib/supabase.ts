@@ -6,6 +6,9 @@ const clave = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 /** false si faltan las variables de entorno: la app muestra cómo configurarlas en vez de romperse. */
 export const supabaseConfigurado = Boolean(url && clave)
 
+/** true en tu PC y en las vistas previas de Vercel: usa la base de pruebas. */
+export const esPruebas = import.meta.env.MODE === 'pruebas'
+
 export const supabase = createClient(url ?? 'http://localhost', clave ?? 'sin-configurar', {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 })

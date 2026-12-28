@@ -3,6 +3,7 @@ import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
+import { TITULO } from '../lib/entorno'
 import { ProveedorSesion, useSesion } from '../lib/sesion'
 import { useTema } from '../tema'
 
@@ -31,7 +32,7 @@ function Navegacion() {
       }}
     >
       {/* El mapa (inicio) es público: cualquiera ve el catastro. Reservar exige sesión. */}
-      <Stack.Screen name="index" options={{ title: 'ValpoCanchas' }} />
+      <Stack.Screen name="index" options={{ title: TITULO }} />
       {/* Ver horarios es público; para solicitar la reserva se pide ingresar. */}
       <Stack.Screen name="reservar/[recinto]" options={{ title: 'Reservar' }} />
       {/* Las pantallas de acceso no llevan guardia: al ingresar vuelven solas a la pantalla anterior

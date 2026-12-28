@@ -3,16 +3,28 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "preview": {
+    "pruebas": {
       "distribution": "internal",
       "environment": "preview",
+      "channel": "pruebas",
+      "env": {
+        "EXPO_PUBLIC_ENTORNO": "pruebas",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://abruajhipocjvmgjcbnq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_CTXQGt21xJryq1dJP6g_Bw_7z0ad34g"
+      },
       "android": {
         "buildType": "apk"
       }
     },
     "production": {
       "environment": "production",
+      "channel": "production",
       "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_ENTORNO": "produccion",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ujfkyomfwigkorcihtbs.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_2upNU5GgDYua_K4MIbe06w_ZOVidSWg"
+      },
       "android": {
         "buildType": "apk"
       }

@@ -13,6 +13,7 @@ web-build/
 !.env.example
 # Valores públicos de Supabase (URL y clave publishable): sí se suben.
 !admin/.env
+!admin/.env.pruebas
 !movil/.env
 *.keystore
 *.jks

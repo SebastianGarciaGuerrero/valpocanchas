@@ -3,6 +3,7 @@ name: Pruebas de la base
 on:
   push:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -36,6 +37,17 @@ jobs:
           for f in supabase/migrations/*.sql; do
             psql -X -v ON_ERROR_STOP=1 -f "$f"
           done
+
+      - name: Aplicador de migraciones (supabase/migrar.py)
+        run: |
+          # Sobre la base recién armada, sin registro: reconoce lo que ya está y no repite nada.
+          python3 supabase/migrar.py local
+          python3 supabase/migrar.py local --simular | tee salida.txt
+          grep -q "al día" salida.txt
+          # Sobre una base vacía: aplica todo.
+          createdb desde_cero
+          PGDATABASE=desde_cero psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/00_simula_supabase.sql
+          PGDATABASE=desde_cero python3 supabase/migrar.py local
 
       - name: Reglas de negocio
         run: psql -X -f supabase/tests/reglas_reserva.test.sql
