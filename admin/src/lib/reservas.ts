@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { fechaChile, sumarDias } from './fechas'
+import { leerTodo } from './paginas'
 import { supabase } from './supabase'
 
 export type EstadoReserva = 'pendiente' | 'confirmada' | 'rechazada' | 'cancelada'
@@ -120,15 +121,19 @@ export function usePendientesPorRecinto() {
     queryKey: ['calendario', 'pendientes-por-recinto'],
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('reservas')
-        .select(`${CAMPOS_RESERVA}, cancha:canchas!inner(id, nombre, recinto_id)`)
-        .eq('estado', 'pendiente')
-        .gt('inicio', new Date().toISOString())
-        .order('inicio')
-      if (error) throw error
+      const ahora = new Date().toISOString()
+      const pendientes = await leerTodo<Reserva>((desde, hasta) =>
+        supabase
+          .from('reservas')
+          .select(`${CAMPOS_RESERVA}, cancha:canchas!inner(id, nombre, recinto_id)`)
+          .eq('estado', 'pendiente')
+          .gt('inicio', ahora)
+          .order('inicio')
+          .order('id')
+          .range(desde, hasta),
+      )
       const porRecinto = new Map<number, PendientesRecinto>()
-      for (const r of data as unknown as Reserva[]) {
+      for (const r of pendientes) {
         const id = r.cancha!.recinto_id
         const actual = porRecinto.get(id)
         if (actual) actual.total += 1
